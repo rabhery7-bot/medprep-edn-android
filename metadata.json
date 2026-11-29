@@ -1,6 +1,0 @@
-{
-  "name": "MedPrep EDN",
-  "description": "Application de révision premium pour étudiants en médecine : entraînement EDN, ECOS, QCMs, fiches de synthèse et tuteur IA.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
