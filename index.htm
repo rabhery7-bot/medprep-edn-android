@@ -1,0 +1,566 @@
+ <!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedX - Études de Santé</title>
+
+    <!-- Configuration & Méta-balises PWA avec Manifest intégré -->
+    <link rel="manifest" href="data:application/manifest+json,{
+        %22name%22: %22MedX - Études de Santé%22,
+        %22short_name%22: %22MedX%22,
+        %22start_url%22: %22./index.html%22,
+        %22display%22: %22standalone%22,
+        %22background_color%22: %22%23ffffff%22,
+        %22theme_color%22: %22%2338bdf8%22,
+        %22icons%22: [{
+            %22src%22: %22assets/icon.png%22,
+            %22sizes%22: %22512x512%22,
+            %22type%22: %22image/png%22,
+            %22purpose%22: %22any maskable%22
+        }]
+    }">
+    <meta name="theme-color" content="#38bdf8">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="MedX">
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* RESET & PROTECTION DES CONTENUS (Anti-copie / Anti-sélection) */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
+sans-serif;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        body {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            background-color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.05);
+            padding-bottom: 70px;
+        }
+
+        .app-header {
+            background-color: #0f172a;
+            color: #ffffff;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .logo-medx { color: #38bdf8; font-weight: 900; font-size: 2.2rem; }
+        .subtitle { font-size: 0.85rem; color: #94a3b8; margin-top: 4px; }
+
+        main { padding: 16px; flex: 1; }
+        .view-section { display: none; }
+        .view-section.active { display: block; }
+
+        .welcome-card {
+            background: linear-gradient(135deg, #0284c7, #38bdf8);
+            color: white; padding: 20px; border-radius: 16px; margin-bottom: 20px;
+        }
+
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+        .stat-box { background: #f8fafc; border: 1px solid #e2e8f0; padding: 16px; border-radius:
+12px; text-align: center; }
+        .stat-box i { font-size: 1.5rem; color: #0284c7; margin-bottom: 8px; }
+
+        .btn-primary {
+            width: 100%; background-color: #0284c7; color: white; border: none;
+            padding: 14px; border-radius: 12px; font-size: 1rem; font-weight: 600; cursor: pointer;
+        }
+
+        .subjects-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 15px; }
+        .subject-card { background: #fff; border-radius: 12px; overflow: hidden; border: 1px solid
+#e2e8f0; cursor: pointer; }
+        .subject-thumb { width: 100%; height: 90px; object-fit: cover; background: #cbd5e1; }
+        .card-content { padding: 10px; }
+        .card-content h3 { font-size: 0.95rem; color: #1e293b; }
+        .progress-text { font-size: 0.75rem; color: #64748b; }
+
+        /* SECTIONS UE */
+        .ue-view-section {
+            display: none; background-color: #ffffff; position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%; z-index: 20; overflow-y: auto;
+        }
+        .ue-view-section.active { display: block; }
+        .ue-header { position: relative; width: 100%; height: 180px; background-color: #0f172a; }
+        .ue-header-img { width: 100%; height: 100%; object-fit: cover; opacity: 0.85; }
+        .back-btn {
+            position: absolute; top: 16px; left: 16px; background: rgba(255,255,255,0.85);
+            border: none; border-radius: 50%; width: 36px; height: 36px; font-size: 1.1rem; cursor:
+pointer; z-index: 21;
+        }
+        .ue-header h2 { position: absolute; bottom: 16px; left: 16px; color: white; font-size: 1.3rem;
+}
+        .ue-content { padding: 16px; }
+
+        .chapter-list { margin: 15px 0; }
+        .chapter-item {
+            padding: 12px; background-color: #f8fafc; margin-bottom: 8px; border-radius: 8px;
+            display: flex; align-items: center; gap: 10px; color: #334155; border: 1px solid #e2e8f0;
+            cursor: pointer; font-size: 0.85rem;
+        }
+        .chapter-item:hover { background-color: #f1f5f9; color: #0284c7; }
+
+        /* VISIONNEUSE PLEIN ÉCRAN SÉCURISÉE */
+        .viewer-modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #000000; z-index: 100; flex-direction: column;
+        }
+        .viewer-modal.active { display: flex; }
+        .viewer-header {
+            height: 50px; background-color: #0f172a; color: white; display: flex;
+            justify-content: space-between; align-items: center; padding: 0 16px;
+        }
+        .close-viewer-btn {
+            background: none; border: none; color: white; font-size: 1.2rem; cursor: pointer;
+        }
+        .viewer-body { flex: 1; width: 100%; height: calc(100% - 50px); background: #1e293b; }
+        .viewer-body iframe, .viewer-body video {
+            width: 100%; height: 100%; border: none;
+        }
+
+        /* BOTTOM NAV */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 100%; max-width: 480px; height: 60px; background-color: #ffffff;
+            border-top: 1px solid #e2e8f0; display: flex; justify-content: space-around; align-items:
+center; z-index: 10;
+        }
+        .nav-item { background: none; border: none; display: flex; flex-direction: column;
+align-items: center; color: #64748b; font-size: 0.75rem; cursor: pointer; }
+        .nav-item.active { color: #0284c7; font-weight: 600; }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+    <div class="app-container">
+        <header class="app-header">
+            <div class="logo-container"><span class="logo-medx">MedX</span></div>
+            <p class="subtitle">Révisions & Concours de Santé</p>
+        </header>
+
+        <main id="main-content">
+            <!-- HOME -->
+            <section id="sec-home" class="view-section active">
+                <div class="welcome-card">
+                    <h2>Bonjour, Étudiant !
+</h2>
+                    <p>Plateforme sécurisée de révision.</p>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-box"><i class="fa-solid fa-book-open"></i><h3>8</h3><span>Unités
+(UE)</span></div>
+                    <div class="stat-box"><i class="fa-solid
+fa-shield-halved"></i><h3>Sécurisé</h3><span>Anti-copie</span></div>
+                </div>
+                <button class="btn-primary" onclick="switchTab('cours')">Accéder aux Cours</button>
+            </section>
+
+            <!-- COURS : GRILLE DES 8 UE -->
+            <section id="sec-cours" class="view-section">
+                <h2>Unités d'Enseignement (UE)</h2>
+                <div class="subjects-grid">
+                    <div class="subject-card" onclick="openUE('sec-anatomie')">
+                        <img src="assets/header-anatomie.jpg" alt="Anatomie" class="subject-thumb">
+                        <div class="card-content"><h3>Anatomie</h3><span class="progress-text">PDF &
+Vidéo</span></div>
+                    </div>
+                    <div class="subject-card" onclick="openUE('sec-biomolecules')">
+                        <img src="assets/header-biomolecules.jpg" alt="Biomolécules"
+class="subject-thumb">
+                        <div class="card-content"><h3>Biomolécules</h3><span class="progress-text">PDF
+& Vidéo</span></div>
+                    </div>
+                    <div class="subject-card" onclick="openUE('sec-icm')">
+                        <img src="assets/header-icm.jpg" alt="ICM" class="subject-thumb">
+                        <div class="card-content"><h3>ICM</h3><span class="progress-text">PDF &
+Vidéo</span></div>
+                    </div>
+                    <div class="subject-card" onclick="openUE('sec-physiologie')">
+                        <img src="assets/header-physiologie.jpg" alt="Physiologie" class="subject-thumb">
+                        <div class="card-content"><h3>Physiologie</h3><span class="progress-text">PDF
+& Vidéo</span></div>
+                    </div>
+                    <div class="subject-card" onclick="openUE('sec-biomath')">
+                        <img src="assets/header-biomath.jpg" alt="Biomath" class="subject-thumb">
+                        <div class="card-content"><h3>Biomath</h3><span class="progress-text">PDF &
+Vidéo</span></div>
+                    </div>
+                    <div class="subject-card" onclick="openUE('sec-francais')">
+                        <img src="assets/header-francais.jpg" alt="Français" class="subject-thumb">
+                        <div class="card-content"><h3>Français Médical</h3><span
+class="progress-text">PDF & Vidéo</span></div>
+                    </div>
+                    <div class="subject-card" onclick="openUE('sec-biocell')">
+                        <img src="assets/header-biocell.jpg" alt="Biocell" class="subject-thumb">
+                        <div class="card-content"><h3>Biocell & Tissu</h3><span
+class="progress-text">PDF & Vidéo</span></div>
+                    </div>
+                    <div class="subject-card" onclick="openUE('sec-uespecifique')">
+                        <img src="assets/header-uespecifique.jpg" alt="UE Spécifique"
+class="subject-thumb">
+                        <div class="card-content"><h3>UE Spécifique</h3><span
+class="progress-text">PDF & Vidéo</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= 8 SECTIONS DÉTAILLÉES DES UE ================= -->
+
+            <!-- 1. ANATOMIE -->
+            <section id="sec-anatomie" class="ue-view-section">
+                <header class="ue-header">
+                    <button class="back-btn" onclick="switchTab('cours')"><i class="fa-solid
+fa-arrow-left"></i></button>
+                    <img src="assets/header-anatomie.jpg" alt="Anatomie" class="ue-header-img">
+                    <h2>Anatomie</h2>
+                </header>
+                <div class="ue-content">
+                    <h3>Supports de Cours</h3>
+                    <div class="chapter-list">
+                        <div class="chapter-item"
+onclick="openPDFViewer('https://www.mediafire.com/file/8sdwn7x1dqymq4l/Anatomie+de+la+rate.pdf/file ', 'Anatomie - Cours
+PDF')">
+                            <i class="fa-solid fa-file-pdf" style="color:#ef4444; font-size:1.1rem;"></i>
+�
+�
+ Cours
+PDF (Anatomie)
+                        </div>
+                        <div class="chapter-item"
+onclick="openVideoViewer('VOTRE_LIEN_DIRECT_MEDIAFIRE_VIDEO', 'Anatomie -
+Vidéo')">
+                            <i class="fa-solid fa-circle-play" style="color:#0284c7; font-size:1.1rem;"></i>
+�
+�
+
+Vidéo de Cours (Anatomie)
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. BIOMOLÉCULES -->
+            <section id="sec-biomolecules" class="ue-view-section">
+                <header class="ue-header">
+                    <button class="back-btn" onclick="switchTab('cours')"><i class="fa-solid
+fa-arrow-left"></i></button>
+                    <img src="assets/header-biomolecules.jpg" alt="Biomolécules"
+class="ue-header-img">
+                    <h2>Structure & Biomolécules</h2>
+                </header>
+                <div class="ue-content">
+                    <h3>Supports de Cours</h3>
+                    <div class="chapter-list">
+                        <div class="chapter-item"
+onclick="openPDFViewer('VOTRE_LIEN_DIRECT_MEDIAFIRE_PDF', 'Biomolécules -
+Cours PDF')">
+                            <i class="fa-solid fa-file-pdf" style="color:#ef4444; font-size:1.1rem;"></i>
+�
+�
+ Cours
+PDF (Biomolécules)
+                        </div>
+                        <div class="chapter-item"
+onclick="openVideoViewer('VOTRE_LIEN_DIRECT_MEDIAFIRE_VIDEO', 'Biomolécules -
+Vidéo')">
+                            <i class="fa-solid fa-circle-play" style="color:#0284c7; font-size:1.1rem;"></i>
+�
+�
+
+Vidéo de Cours (Biomolécules)
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. ICM -->
+            <section id="sec-icm" class="ue-view-section">
+                <header class="ue-header">
+                    <button class="back-btn" onclick="switchTab('cours')"><i class="fa-solid
+fa-arrow-left"></i></button>
+                    <img src="assets/header-icm.jpg" alt="ICM" class="ue-header-img">
+                    <h2>ICM</h2>
+                </header>
+                <div class="ue-content">
+                    <h3>Supports de Cours</h3>
+                    <div class="chapter-list">
+                        <div class="chapter-item"
+onclick="openPDFViewer('VOTRE_LIEN_DIRECT_MEDIAFIRE_PDF', 'ICM - Cours PDF')">
+                            <i class="fa-solid fa-file-pdf" style="color:#ef4444; font-size:1.1rem;"></i>
+�
+�
+ Cours
+PDF (ICM)
+                        </div>
+                        <div class="chapter-item"
+onclick="openVideoViewer('VOTRE_LIEN_DIRECT_MEDIAFIRE_VIDEO', 'ICM - Vidéo')">
+                            <i class="fa-solid fa-circle-play" style="color:#0284c7; font-size:1.1rem;"></i>
+�
+�
+
+Vidéo de Cours (ICM)
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. PHYSIOLOGIE -->
+            <section id="sec-physiologie" class="ue-view-section">
+                <header class="ue-header">
+                    <button class="back-btn" onclick="switchTab('cours')"><i class="fa-solid
+fa-arrow-left"></i></button>
+                    <img src="assets/header-physiologie.jpg" alt="Physiologie" class="ue-header-img">
+                    <h2>Physiologie</h2>
+                </header>
+                <div class="ue-content">
+                    <h3>Supports de Cours</h3>
+                    <div class="chapter-list">
+                        <div class="chapter-item"
+onclick="openPDFViewer('https://www.mediafire.com/file/mgmm22j7951f63e/%25C3%2589tape_buccale.ppt/fil
+e ', 'Physiologie - Cours
+PDF')">
+                            <i class="fa-solid fa-file-pdf" style="color:#ef4444; font-size:1.1rem;"></i>
+�
+�
+ Cours
+PDF (Physiologie)
+                        </div>
+                        <div class="chapter-item"
+onclick="openVideoViewer('VOTRE_LIEN_DIRECT_MEDIAFIRE_VIDEO', 'Physiologie -
+Vidéo')">
+                            <i class="fa-solid fa-circle-play" style="color:#0284c7; font-size:1.1rem;"></i>
+�
+�
+
+Vidéo de Cours (Physiologie)
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. BIOMATH -->
+            <section id="sec-biomath" class="ue-view-section">
+                <header class="ue-header">
+                    <button class="back-btn" onclick="switchTab('cours')"><i class="fa-solid
+fa-arrow-left"></i></button>
+                    <img src="assets/header-biomath.jpg" alt="Biomath" class="ue-header-img">
+                    <h2>Biomath & Biophysique</h2>
+                </header>
+                <div class="ue-content">
+                    <h3>Supports de Cours</h3>
+                    <div class="chapter-list">
+                        <div class="chapter-item"
+onclick="openPDFViewer('VOTRE_LIEN_DIRECT_MEDIAFIRE_PDF', 'Biomath - Cours
+PDF')">
+                            <i class="fa-solid fa-file-pdf" style="color:#ef4444; font-size:1.1rem;"></i>
+�
+�
+ Cours
+PDF (Biomath)
+                        </div>
+                        <div class="chapter-item"
+onclick="openVideoViewer('VOTRE_LIEN_DIRECT_MEDIAFIRE_VIDEO', 'Biomath -
+Vidéo')">
+                            <i class="fa-solid fa-circle-play" style="color:#0284c7; font-size:1.1rem;"></i>
+�
+�
+
+Vidéo de Cours (Biomath)
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. FRANÇAIS MÉDICAL -->
+            <section id="sec-francais" class="ue-view-section">
+                <header class="ue-header">
+                    <button class="back-btn" onclick="switchTab('cours')"><i class="fa-solid
+fa-arrow-left"></i></button>
+                    <img src="assets/header-francais.jpg" alt="Français Médical" class="ue-header-img">
+                    <h2>Français Médical</h2>
+                </header>
+                <div class="ue-content">
+                    <h3>Supports de Cours</h3>
+                    <div class="chapter-list">
+                        <div class="chapter-item"
+onclick="openPDFViewer('VOTRE_LIEN_DIRECT_MEDIAFIRE_PDF', 'Français - Cours
+PDF')">
+                            <i class="fa-solid fa-file-pdf" style="color:#ef4444; font-size:1.1rem;"></i>
+�
+�
+ Cours
+PDF (Français Médical)
+                        </div>
+                        <div class="chapter-item"
+onclick="openVideoViewer('VOTRE_LIEN_DIRECT_MEDIAFIRE_VIDEO', 'Français -
+Vidéo')">
+                            <i class="fa-solid fa-circle-play" style="color:#0284c7; font-size:1.1rem;"></i>
+
+
+Vidéo de Cours (Français Médical)
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 7. BIOCELL -->
+            <section id="sec-biocell" class="ue-view-section">
+                <header class="ue-header">
+                    <button class="back-btn" onclick="switchTab('cours')"><i class="fa-solid
+fa-arrow-left"></i></button>
+                    <img src="assets/header-biocell.jpg" alt="Biocell" class="ue-header-img">
+                    <h2>Biocell & Tissu</h2>
+                </header>
+                <div class="ue-content">
+                    <h3>Supports de Cours</h3>
+                    <div class="chapter-list">
+                        <div class="chapter-item"
+onclick="openPDFViewer('VOTRE_LIEN_DIRECT_MEDIAFIRE_PDF', 'Biocell - Cours
+PDF')">
+                            <i class="fa-solid fa-file-pdf" style="color:#ef4444; font-size:1.1rem;"></i>
+�
+�
+ Cours
+PDF (Biocell)
+                        </div>
+                        <div class="chapter-item"
+onclick="openVideoViewer('VOTRE_LIEN_DIRECT_MEDIAFIRE_VIDEO', 'Biocell -
+Vidéo')">
+                            <i class="fa-solid fa-circle-play" style="color:#0284c7; font-size:1.1rem;"></i>
+�
+�
+
+Vidéo de Cours (Biocell)
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 8. UE SPÉCIFIQUE -->
+            <section id="sec-uespecifique" class="ue-view-section">
+                <header class="ue-header">
+                    <button class="back-btn" onclick="switchTab('cours')"><i class="fa-solid
+fa-arrow-left"></i></button>
+                    <img src="assets/header-uespecifique.jpg" alt="UE Spécifique"
+class="ue-header-img">
+                    <h2>Unité Spécifique</h2>
+                </header>
+                <div class="ue-content">
+                    <h3>Supports de Cours</h3>
+                    <div class="chapter-list">
+                        <div class="chapter-item"
+onclick="openPDFViewer('VOTRE_LIEN_DIRECT_MEDIAFIRE_PDF', 'Spécifique - Cours
+PDF')">
+                            <i class="fa-solid fa-file-pdf" style="color:#ef4444; font-size:1.1rem;"></i>
+�
+�
+ Cours
+PDF (Spécifique)
+                        </div>
+                        <div class="chapter-item"
+onclick="openVideoViewer('VOTRE_LIEN_DIRECT_MEDIAFIRE_VIDEO', 'Spécifique -
+Vidéo')">
+                            <i class="fa-solid fa-circle-play" style="color:#0284c7; font-size:1.1rem;"></i>
+�
+�
+
+Vidéo de Cours (Spécifique)
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- VISIONNEUSE PLEIN ÉCRAN -->
+        <div id="media-viewer" class="viewer-modal">
+            <div class="viewer-header">
+                <span id="viewer-title">Document</span>
+                <button class="close-viewer-btn" onclick="closeViewer()"><i class="fa-solid
+fa-xmark"></i></button>
+            </div>
+            <div id="viewer-body" class="viewer-body"></div>
+        </div>
+
+        <!-- BOTTOM NAV -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" onclick="switchTab('home')"><i class="fa-solid
+fa-house"></i><span>Home</span></button>
+            <button class="nav-item" onclick="switchTab('cours')"><i class="fa-solid
+fa-book"></i><span>Cours</span></button>
+        </nav>
+    </div>
+
+    <script>
+        function switchTab(tabId) {
+            document.querySelectorAll('.view-section').forEach(sec =>
+sec.classList.remove('active'));
+            document.querySelectorAll('.ue-view-section').forEach(sec =>
+sec.classList.remove('active'));
+            const target = document.getElementById('sec-' + tabId);
+            if (target) target.classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        function openUE(ueId) {
+            document.querySelectorAll('.view-section').forEach(sec =>
+sec.classList.remove('active'));
+            const target = document.getElementById(ueId);
+            if (target) target.classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        function openPDFViewer(pdfUrl, title) {
+            document.getElementById('viewer-title').innerText = title;
+            const body = document.getElementById('viewer-body');
+            body.innerHTML = `<iframe
+src="https://docs.google.com/viewer?url=${encodeURIComponent(pdfUrl)}&embedded=true
+#toolbar=0"></iframe>`;
+            document.getElementById('media-viewer').classList.add('active');
+        }
+
+        function openVideoViewer(videoUrl, title) {
+            document.getElementById('viewer-title').innerText = title;
+            const body = document.getElementById('viewer-body');
+            body.innerHTML = `
+                <video controls controlsList="nodownload" oncontextmenu="return false;" autoplay
+style="width:100%; height:100%;">
+                    <source src="${videoUrl}" type="video/mp4">
+                    Votre navigateur ne supporte pas la lecture vidéo.
+                </video>`;
+            document.getElementById('media-viewer').classList.add('active');
+        }
+
+        function closeViewer() {
+            document.getElementById('media-viewer').classList.remove('active');
+            document.getElementById('viewer-body').innerHTML = '';
+        }
+    </script>
+</body>
+</html>
