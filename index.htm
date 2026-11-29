@@ -1,566 +1,2610 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MedX - Études de Santé</title>
-
-    <!-- Configuration & Méta-balises PWA avec Manifest intégré -->
-    <link rel="manifest" href="data:application/manifest+json,{
-        %22name%22: %22MedX - Études de Santé%22,
-        %22short_name%22: %22MedX%22,
-        %22start_url%22: %22./index.html%22,
-        %22display%22: %22standalone%22,
-        %22background_color%22: %22%23ffffff%22,
-        %22theme_color%22: %22%2338bdf8%22,
-        %22icons%22: [{
-            %22src%22: %22assets/icon.png%22,
-            %22sizes%22: %22512x512%22,
-            %22type%22: %22image/png%22,
-            %22purpose%22: %22any maskable%22
-        }]
-    }">
-    <meta name="theme-color" content="#38bdf8">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="MedX">
-
-    <!-- FontAwesome -->
-    <link rel="stylesheet"
-href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-    <style>
-        /* RESET & PROTECTION DES CONTENUS (Anti-copie / Anti-sélection) */
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
-sans-serif;
-            -webkit-user-select: none;
-            -moz-user-select: none;
-            -ms-user-select: none;
-            user-select: none;
-        }
-
-        body {
-            background-color: #f1f5f9;
-            color: #0f172a;
-            display: flex;
-            justify-content: center;
-            min-height: 100vh;
-        }
-
-        .app-container {
-            width: 100%;
-            max-width: 480px;
-            background-color: #ffffff;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            position: relative;
-            box-shadow: 0 0 20px rgba(0, 0, 0, 0.05);
-            padding-bottom: 70px;
-        }
-
-        .app-header {
-            background-color: #0f172a;
-            color: #ffffff;
-            padding: 20px;
-            text-align: center;
-        }
-
-        .logo-medx { color: #38bdf8; font-weight: 900; font-size: 2.2rem; }
-        .subtitle { font-size: 0.85rem; color: #94a3b8; margin-top: 4px; }
-
-        main { padding: 16px; flex: 1; }
-        .view-section { display: none; }
-        .view-section.active { display: block; }
-
-        .welcome-card {
-            background: linear-gradient(135deg, #0284c7, #38bdf8);
-            color: white; padding: 20px; border-radius: 16px; margin-bottom: 20px;
-        }
-
-        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
-        .stat-box { background: #f8fafc; border: 1px solid #e2e8f0; padding: 16px; border-radius:
-12px; text-align: center; }
-        .stat-box i { font-size: 1.5rem; color: #0284c7; margin-bottom: 8px; }
-
-        .btn-primary {
-            width: 100%; background-color: #0284c7; color: white; border: none;
-            padding: 14px; border-radius: 12px; font-size: 1rem; font-weight: 600; cursor: pointer;
-        }
-
-        .subjects-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 15px; }
-        .subject-card { background: #fff; border-radius: 12px; overflow: hidden; border: 1px solid
-#e2e8f0; cursor: pointer; }
-        .subject-thumb { width: 100%; height: 90px; object-fit: cover; background: #cbd5e1; }
-        .card-content { padding: 10px; }
-        .card-content h3 { font-size: 0.95rem; color: #1e293b; }
-        .progress-text { font-size: 0.75rem; color: #64748b; }
-
-        /* SECTIONS UE */
-        .ue-view-section {
-            display: none; background-color: #ffffff; position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%; z-index: 20; overflow-y: auto;
-        }
-        .ue-view-section.active { display: block; }
-        .ue-header { position: relative; width: 100%; height: 180px; background-color: #0f172a; }
-        .ue-header-img { width: 100%; height: 100%; object-fit: cover; opacity: 0.85; }
-        .back-btn {
-            position: absolute; top: 16px; left: 16px; background: rgba(255,255,255,0.85);
-            border: none; border-radius: 50%; width: 36px; height: 36px; font-size: 1.1rem; cursor:
-pointer; z-index: 21;
-        }
-        .ue-header h2 { position: absolute; bottom: 16px; left: 16px; color: white; font-size: 1.3rem;
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+<title>MedX - Études de Santé</title>
+<meta name="theme-color" content="#0284c7">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MedX">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+<!-- Firebase SDK (Compat pour compatibilité Android WebView 8-14+) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-tap-highlight-color: transparent;
 }
-        .ue-content { padding: 16px; }
 
-        .chapter-list { margin: 15px 0; }
-        .chapter-item {
-            padding: 12px; background-color: #f8fafc; margin-bottom: 8px; border-radius: 8px;
-            display: flex; align-items: center; gap: 10px; color: #334155; border: 1px solid #e2e8f0;
-            cursor: pointer; font-size: 0.85rem;
-        }
-        .chapter-item:hover { background-color: #f1f5f9; color: #0284c7; }
+html, body {
+  background-color: #0b1120;
+  color: #f1f5f9;
+  min-height: 100%;
+  width: 100%;
+  overflow-x: hidden;
+}
 
-        /* VISIONNEUSE PLEIN ÉCRAN SÉCURISÉE */
-        .viewer-modal {
-            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background-color: #000000; z-index: 100; flex-direction: column;
-        }
-        .viewer-modal.active { display: flex; }
-        .viewer-header {
-            height: 50px; background-color: #0f172a; color: white; display: flex;
-            justify-content: space-between; align-items: center; padding: 0 16px;
-        }
-        .close-viewer-btn {
-            background: none; border: none; color: white; font-size: 1.2rem; cursor: pointer;
-        }
-        .viewer-body { flex: 1; width: 100%; height: calc(100% - 50px); background: #1e293b; }
-        .viewer-body iframe, .viewer-body video {
-            width: 100%; height: 100%; border: none;
-        }
+body {
+  display: flex;
+  justify-content: center;
+}
 
-        /* BOTTOM NAV */
-        .bottom-nav {
-            position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-            width: 100%; max-width: 480px; height: 60px; background-color: #ffffff;
-            border-top: 1px solid #e2e8f0; display: flex; justify-content: space-around; align-items:
-center; z-index: 10;
-        }
-        .nav-item { background: none; border: none; display: flex; flex-direction: column;
-align-items: center; color: #64748b; font-size: 0.75rem; cursor: pointer; }
-        .nav-item.active { color: #0284c7; font-weight: 600; }
-    </style>
+.app-container {
+  width: 100%;
+  max-width: 540px;
+  min-height: 100vh;
+  background-color: #0f172a;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  padding-bottom: 78px;
+}
+
+.app-header {
+  background-color: #1e293b;
+  color: #ffffff;
+  padding: 12px 14px;
+  text-align: center;
+  border-bottom: 1px solid #334155;
+}
+
+.logo-container {
+  font-size: clamp(1.45rem, 5vw, 1.8rem);
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.logo-medx { color: #38bdf8; }
+.stethoscope-icon { color: #38bdf8; font-size: 1.35rem; }
+.subtitle { font-size: 0.74rem; color: #94a3b8; margin-top: 2px; }
+
+.sync-badge {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background-color: rgba(74, 222, 128, 0.14);
+  border: 1px solid rgba(74, 222, 128, 0.35);
+  color: #4ade80;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+/* FOND SIMPLE FIREBASE D'INSCRIPTION & CONNEXION */
+#auth-gate-screen {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 20px 16px;
+  flex: 1;
+  background-color: #0f172a;
+}
+
+.simple-auth-box {
+  width: 100%;
+  max-width: 400px;
+  background-color: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 14px;
+  padding: 20px 18px;
+}
+
+.simple-auth-title {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #f8fafc;
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+.simple-auth-sub {
+  font-size: 0.78rem;
+  color: #94a3b8;
+  text-align: center;
+  margin-bottom: 14px;
+  line-height: 1.4;
+}
+
+.fb-status-pill {
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  background-color: #0f172a;
+  border: 1px solid #334155;
+  color: #38bdf8;
+}
+
+.auth-switch-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.auth-switch-btn {
+  flex: 1;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #334155;
+  background-color: #0f172a;
+  color: #94a3b8;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.auth-switch-btn.active {
+  background-color: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+
+.auth-field {
+  margin-bottom: 11px;
+}
+
+.auth-field label {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  margin-bottom: 4px;
+}
+
+.auth-input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid #475569;
+  background-color: #0f172a;
+  color: #ffffff;
+  font-size: 0.88rem;
+}
+
+.auth-input:focus {
+  outline: none;
+  border-color: #38bdf8;
+}
+
+.auth-msg {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  display: none;
+}
+
+.auth-msg.pending {
+  display: block;
+  background-color: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #fcd34d;
+}
+
+.auth-msg.error {
+  display: block;
+  background-color: rgba(248, 113, 113, 0.14);
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  color: #fca5a5;
+}
+
+.auth-msg.success {
+  display: block;
+  background-color: rgba(74, 222, 128, 0.14);
+  border: 1px solid rgba(74, 222, 128, 0.45);
+  color: #86efac;
+}
+
+/* BARRE SESSION, ABONNEMENT & PANNEAU ADMIN */
+.session-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background-color: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  font-size: 0.75rem;
+  color: #cbd5e1;
+  flex-wrap: wrap;
+}
+
+.sub-pill {
+  background-color: rgba(56, 189, 248, 0.16);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.68rem;
+}
+
+.admin-badge {
+  background-color: rgba(245, 158, 11, 0.18);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-weight: 800;
+  font-size: 0.68rem;
+}
+
+.logout-mini-btn {
+  background-color: rgba(248, 113, 113, 0.15);
+  color: #fca5a5;
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  border-radius: 7px;
+  padding: 5px 9px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-panel-card {
+  background-color: #1e293b;
+  border: 1px solid #f59e0b;
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.admin-panel-card h3 {
+  font-size: 0.88rem;
+  color: #fbbf24;
+  margin-bottom: 8px;
+}
+
+.admin-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  background-color: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  font-size: 0.76rem;
+  flex-wrap: wrap;
+}
+
+.admin-actions-row {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.plan-select {
+  background-color: #1e293b;
+  color: #f8fafc;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  padding: 4px 6px;
+  font-size: 0.7rem;
+}
+
+.approve-btn {
+  background-color: #16a34a;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.revoke-btn {
+  background-color: #dc2626;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#protected-app-shell {
+  display: none;
+  flex-direction: column;
+  flex: 1;
+}
+
+#protected-app-shell.unlocked {
+  display: flex;
+}
+
+main {
+  padding: 14px;
+  flex: 1;
+  width: 100%;
+}
+
+.view-section { display: none; width: 100%; }
+.view-section.active { display: block; }
+
+.section-title {
+  font-size: clamp(1.05rem, 4vw, 1.25rem);
+  font-weight: 800;
+  color: #f8fafc;
+  margin-bottom: 10px;
+}
+
+.welcome-card {
+  background: linear-gradient(135deg, #0369a1, #0284c7);
+  color: #ffffff;
+  padding: 16px;
+  border-radius: 14px;
+  margin-bottom: 14px;
+}
+
+.welcome-card h2 {
+  font-size: clamp(1.08rem, 4.2vw, 1.25rem);
+  margin-bottom: 6px;
+}
+
+.welcome-card p {
+  font-size: 0.84rem;
+  line-height: 1.45;
+  opacity: 0.96;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.stat-box {
+  background-color: #1e293b;
+  border: 1px solid #334155;
+  padding: 12px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.stat-box i {
+  font-size: 1.25rem;
+  color: #38bdf8;
+  margin-bottom: 5px;
+}
+
+.stat-box h3 { font-size: 1.05rem; color: #ffffff; }
+.stat-box span { font-size: 0.72rem; color: #94a3b8; }
+
+.btn-primary {
+  width: 100%;
+  background-color: #0284c7;
+  color: #ffffff;
+  border: none;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-primary:active { background-color: #0369a1; }
+
+.btn-secondary {
+  width: 100%;
+  background-color: #1e293b;
+  color: #f8fafc;
+  border: 1px solid #475569;
+  padding: 11px 14px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.subjects-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+@media (max-width: 340px) {
+  .subjects-grid, .stats-grid, .ue-notes-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.subject-card {
+  background-color: #1e293b;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #334155;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+}
+
+.subject-card:active { opacity: 0.92; }
+
+.subject-banner {
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 1.5rem;
+}
+
+.banner-anatomie { background: linear-gradient(135deg, #0284c7, #06b6d4); }
+.banner-biomolecules { background: linear-gradient(135deg, #7c3aed, #a855f7); }
+.banner-icm { background: linear-gradient(135deg, #059669, #10b981); }
+.banner-physiologie { background: linear-gradient(135deg, #dc2626, #f43f5e); }
+.banner-biomath { background: linear-gradient(135deg, #d97706, #f59e0b); }
+.banner-francais { background: linear-gradient(135deg, #4f46e5, #6366f1); }
+.banner-biocell { background: linear-gradient(135deg, #0891b2, #22d3ee); }
+.banner-uespecifique { background: linear-gradient(135deg, #475569, #64748b); }
+
+.card-content { padding: 9px 10px; }
+.card-content h3 { font-size: 0.86rem; margin-bottom: 2px; color: #f8fafc; font-weight: 700; }
+.progress-text { font-size: 0.72rem; color: #94a3b8; }
+
+.ue-detail-panel {
+  display: none;
+  background-color: #1e293b;
+  border: 1px solid #38bdf8;
+  border-radius: 14px;
+  padding: 12px;
+  margin-top: 14px;
+}
+
+.ue-detail-panel.active { display: block; }
+
+.ue-detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #334155;
+}
+
+.ue-detail-header h3 {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.back-inline-btn {
+  background-color: #0f172a;
+  color: #38bdf8;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.item-card {
+  padding: 10px;
+  background-color: #0f172a;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: 1px solid #283548;
+  flex-wrap: wrap;
+}
+
+.item-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 170px;
+  cursor: pointer;
+}
+
+.item-title { font-weight: 600; font-size: 0.84rem; color: #f8fafc; line-height: 1.3; }
+.item-sub { font-size: 0.7rem; color: #94a3b8; margin-top: 2px; }
+
+.action-btn {
+  border: none;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background-color: #0284c7;
+  color: #ffffff;
+}
+
+.offline-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #4ade80;
+  background-color: rgba(74, 222, 128, 0.14);
+  border: 1px solid rgba(74, 222, 128, 0.35);
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.dl-btn {
+  border: 1px solid #38bdf8;
+  border-radius: 8px;
+  padding: 6px 9px;
+  font-size: 0.73rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background-color: rgba(56, 189, 248, 0.12);
+  color: #38bdf8;
+}
+
+.dl-btn.saved {
+  border-color: rgba(74, 222, 128, 0.45);
+  background-color: rgba(74, 222, 128, 0.14);
+  color: #4ade80;
+}
+
+.dl-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.item-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* QCM */
+.qcm-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 9px 11px;
+  margin-bottom: 10px;
+}
+
+.qcm-score-badge {
+  color: #38bdf8;
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+
+.qcm-card {
+  background-color: #0f172a;
+  border: 1px solid #283548;
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+.qcm-question {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #f8fafc;
+  line-height: 1.4;
+  margin-bottom: 8px;
+}
+
+.qcm-options { display: flex; flex-direction: column; gap: 6px; }
+
+.qcm-opt-btn {
+  width: 100%;
+  text-align: left;
+  background-color: #1e293b;
+  color: #e2e8f0;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 9px 10px;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.qcm-opt-btn.correct {
+  background-color: rgba(74, 222, 128, 0.18);
+  border-color: #4ade80;
+  color: #86efac;
+  font-weight: 700;
+}
+
+.qcm-opt-btn.wrong {
+  background-color: rgba(248, 113, 113, 0.18);
+  border-color: #f87171;
+  color: #fca5a5;
+}
+
+.qcm-explanation {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background-color: #1e293b;
+  border-left: 3px solid #38bdf8;
+  font-size: 0.78rem;
+  color: #cbd5e1;
+  display: none;
+}
+
+/* CLASSEMENT & NOTES */
+.rank-student-card {
+  background-color: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+.rank-student-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.rank-student-left { display: flex; align-items: center; gap: 8px; }
+
+.lb-pos {
+  min-width: 26px;
+  height: 26px;
+  padding: 0 5px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.74rem;
+  background-color: #0f172a;
+  color: #cbd5e1;
+}
+
+.lb-pos.top1 { background-color: #f59e0b; color: #0f172a; }
+.lb-pos.top2 { background-color: #cbd5e1; color: #0f172a; }
+.lb-pos.top3 { background-color: #d97706; color: #ffffff; }
+
+.moyenne-pill {
+  background-color: rgba(74, 222, 128, 0.16);
+  color: #4ade80;
+  border: 1px solid rgba(74, 222, 128, 0.35);
+  padding: 3px 8px;
+  border-radius: 8px;
+  font-weight: 800;
+  font-size: 0.78rem;
+}
+
+.ue-notes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  font-size: 0.72rem;
+  color: #cbd5e1;
+}
+
+.ue-note-box {
+  background-color: #0f172a;
+  border: 1px solid #283548;
+  border-radius: 6px;
+  padding: 5px 7px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+}
+
+.info-card {
+  background-color: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 14px;
+  padding: 15px;
+  margin-top: 10px;
+}
+
+.info-line {
+  font-size: 0.84rem;
+  color: #cbd5e1;
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+
+/* LECTEUR PDF HAUTE LISIBILITÉ + FILIGRANE */
+#pdf-viewer-modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #0b1120;
+  z-index: 300;
+  flex-direction: column;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#pdf-viewer-modal.active { display: flex; }
+
+.viewer-top-bar {
+  min-height: 50px;
+  background-color: #1e293b;
+  color: #ffffff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 12px;
+  font-weight: 700;
+  border-bottom: 1px solid #334155;
+  z-index: 305;
+}
+
+.viewer-close-btn {
+  background: none;
+  border: none;
+  color: #ffffff;
+  font-size: 1.3rem;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+
+.viewer-toolbar {
+  min-height: 44px;
+  background-color: #1e293b;
+  color: #ffffff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.8rem;
+  border-bottom: 1px solid #334155;
+  z-index: 305;
+  flex-wrap: wrap;
+  padding: 5px 8px;
+}
+
+.tool-btn {
+  background-color: #0284c7;
+  color: #ffffff;
+  border: none;
+  min-width: 32px;
+  height: 29px;
+  padding: 0 9px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.78rem;
+}
+
+.viewer-content-area {
+  position: relative;
+  flex: 1;
+  overflow: auto;
+  background-color: #111827;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pdf-canvas-container {
+  background-color: #ffffff;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.75);
+  border-radius: 4px;
+  overflow: hidden;
+  margin: 0 auto;
+}
+
+#pdf-canvas {
+  display: block;
+  background-color: #ffffff;
+}
+
+.watermark-layer {
+  position: fixed;
+  top: 96px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 304;
+  overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  align-content: space-around;
+  opacity: 0.16;
+}
+
+.watermark-tag {
+  color: #0284c7;
+  font-size: 0.78rem;
+  font-weight: 800;
+  transform: rotate(-28deg);
+  padding: 16px 10px;
+  white-space: nowrap;
+}
+
+/* LECTEUR VIDÉO + FILIGRANE */
+#video-viewer-modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #0b1120;
+  z-index: 310;
+  flex-direction: column;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#video-viewer-modal.active { display: flex; }
+
+.video-player-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 12px;
+  background-color: #090e1a;
+  overflow-y: auto;
+}
+
+.video-box {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  aspect-ratio: 16/9;
+  background-color: #000000;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #334155;
+}
+
+.video-box iframe, .video-box video {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+
+.video-watermark-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  align-content: center;
+  background-color: rgba(15, 23, 42, 0.08);
+}
+
+.video-watermark-item {
+  color: rgba(255, 255, 255, 0.34);
+  font-size: 0.74rem;
+  font-weight: 800;
+  transform: rotate(-24deg);
+  padding: 8px 12px;
+  white-space: nowrap;
+}
+
+.fallback-box {
+  display: none;
+  background-color: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 14px;
+  max-width: 380px;
+  text-align: center;
+}
+
+.fallback-box p {
+  font-size: 0.84rem;
+  color: #cbd5e1;
+  margin-bottom: 12px;
+  line-height: 1.45;
+}
+
+.fallback-link-btn {
+  display: inline-block;
+  background-color: #0284c7;
+  color: #ffffff;
+  text-decoration: none;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.84rem;
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 540px;
+  min-height: 60px;
+  background-color: #1e293b;
+  border-top: 1px solid #334155;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 100;
+  padding: 4px 2px;
+}
+
+.nav-item {
+  background: none;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #94a3b8;
+  font-size: clamp(0.54rem, 1.6vw, 0.62rem);
+  cursor: pointer;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  padding: 4px 2px;
+}
+
+.nav-item i { font-size: clamp(0.9rem, 2.8vw, 1.05rem); }
+.nav-item span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.nav-item.active { color: #38bdf8; font-weight: 700; }
+</style>
 </head>
-<body oncontextmenu="return false;">
+<body>
+<div class="app-container">
+  <header class="app-header">
+    <div class="logo-container">
+      <i class="fa-solid fa-stethoscope stethoscope-icon"></i>
+      <span class="logo-medx">MedX</span>
+    </div>
+    <p class="subtitle">Révisions &amp; Concours de Santé Android 8-14+ &amp; WebView</p>
+    <span class="sync-badge" id="auto-sync-badge">Synchronisation auto active</span>
+  </header>
 
-    <div class="app-container">
-        <header class="app-header">
-            <div class="logo-container"><span class="logo-medx">MedX</span></div>
-            <p class="subtitle">Révisions & Concours de Santé</p>
-        </header>
+  <!-- FOND SIMPLE FIREBASE D'INSCRIPTION & CONNEXION -->
+  <section id="auth-gate-screen" aria-label="Connexion et inscription Firebase Med X">
+    <div class="simple-auth-box">
+      <h2 class="simple-auth-title">Connexion Med X</h2>
+      <p class="simple-auth-sub">Détection des comptes et gestion des abonnements via Firebase.</p>
+      <div class="fb-status-pill" id="firebase-connection-status">Firebase : vérification...</div>
 
-        <main id="main-content">
-            <!-- HOME -->
-            <section id="sec-home" class="view-section active">
-                <div class="welcome-card">
-                    <h2>Bonjour, Étudiant !
-</h2>
-                    <p>Plateforme sécurisée de révision.</p>
-                </div>
-                <div class="stats-grid">
-                    <div class="stat-box"><i class="fa-solid fa-book-open"></i><h3>8</h3><span>Unités
-(UE)</span></div>
-                    <div class="stat-box"><i class="fa-solid
-fa-shield-halved"></i><h3>Sécurisé</h3><span>Anti-copie</span></div>
-                </div>
-                <button class="btn-primary" onclick="switchTab('cours')">Accéder aux Cours</button>
-            </section>
+      <div class="auth-switch-row">
+        <button type="button" class="auth-switch-btn active" id="tab-btn-login" onclick="switchAuthTab('login')">Connexion</button>
+        <button type="button" class="auth-switch-btn" id="tab-btn-register" onclick="switchAuthTab('register')">Inscription</button>
+      </div>
 
-            <!-- COURS : GRILLE DES 8 UE -->
-            <section id="sec-cours" class="view-section">
-                <h2>Unités d'Enseignement (UE)</h2>
-                <div class="subjects-grid">
-                    <div class="subject-card" onclick="openUE('sec-anatomie')">
-                        <img src="assets/header-anatomie.jpg" alt="Anatomie" class="subject-thumb">
-                        <div class="card-content"><h3>Anatomie</h3><span class="progress-text">PDF &
-Vidéo</span></div>
-                    </div>
-                    <div class="subject-card" onclick="openUE('sec-biomolecules')">
-                        <img src="assets/header-biomolecules.jpg" alt="Biomolécules"
-class="subject-thumb">
-                        <div class="card-content"><h3>Biomolécules</h3><span class="progress-text">PDF
-& Vidéo</span></div>
-                    </div>
-                    <div class="subject-card" onclick="openUE('sec-icm')">
-                        <img src="assets/header-icm.jpg" alt="ICM" class="subject-thumb">
-                        <div class="card-content"><h3>ICM</h3><span class="progress-text">PDF &
-Vidéo</span></div>
-                    </div>
-                    <div class="subject-card" onclick="openUE('sec-physiologie')">
-                        <img src="assets/header-physiologie.jpg" alt="Physiologie" class="subject-thumb">
-                        <div class="card-content"><h3>Physiologie</h3><span class="progress-text">PDF
-& Vidéo</span></div>
-                    </div>
-                    <div class="subject-card" onclick="openUE('sec-biomath')">
-                        <img src="assets/header-biomath.jpg" alt="Biomath" class="subject-thumb">
-                        <div class="card-content"><h3>Biomath</h3><span class="progress-text">PDF &
-Vidéo</span></div>
-                    </div>
-                    <div class="subject-card" onclick="openUE('sec-francais')">
-                        <img src="assets/header-francais.jpg" alt="Français" class="subject-thumb">
-                        <div class="card-content"><h3>Français Médical</h3><span
-class="progress-text">PDF & Vidéo</span></div>
-                    </div>
-                    <div class="subject-card" onclick="openUE('sec-biocell')">
-                        <img src="assets/header-biocell.jpg" alt="Biocell" class="subject-thumb">
-                        <div class="card-content"><h3>Biocell & Tissu</h3><span
-class="progress-text">PDF & Vidéo</span></div>
-                    </div>
-                    <div class="subject-card" onclick="openUE('sec-uespecifique')">
-                        <img src="assets/header-uespecifique.jpg" alt="UE Spécifique"
-class="subject-thumb">
-                        <div class="card-content"><h3>UE Spécifique</h3><span
-class="progress-text">PDF & Vidéo</span></div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- ================= 8 SECTIONS DÉTAILLÉES DES UE ================= -->
-
-            <!-- 1. ANATOMIE -->
-            <section id="sec-anatomie" class="ue-view-section">
-                <header class="ue-header">
-                    <button class="back-btn" onclick="switchTab('cours')"><i class="fa-solid
-fa-arrow-left"></i></button>
-                    <img src="assets/header-anatomie.jpg" alt="Anatomie" class="ue-header-img">
-                    <h2>Anatomie</h2>
-                </header>
-                <div class="ue-content">
-                    <h3>Supports de Cours</h3>
-                    <div class="chapter-list">
-                        <div class="chapter-item"
-onclick="openPDFViewer('https://www.mediafire.com/file/8sdwn7x1dqymq4l/Anatomie+de+la+rate.pdf/file ', 'Anatomie - Cours
-PDF')">
-                            <i class="fa-solid fa-file-pdf" style="color:#ef4444; font-size:1.1rem;"></i>
-�
-�
- Cours
-PDF (Anatomie)
-                        </div>
-                        <div class="chapter-item"
-onclick="openVideoViewer('VOTRE_LIEN_DIRECT_MEDIAFIRE_VIDEO', 'Anatomie -
-Vidéo')">
-                            <i class="fa-solid fa-circle-play" style="color:#0284c7; font-size:1.1rem;"></i>
-�
-�
-
-Vidéo de Cours (Anatomie)
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 2. BIOMOLÉCULES -->
-            <section id="sec-biomolecules" class="ue-view-section">
-                <header class="ue-header">
-                    <button class="back-btn" onclick="switchTab('cours')"><i class="fa-solid
-fa-arrow-left"></i></button>
-                    <img src="assets/header-biomolecules.jpg" alt="Biomolécules"
-class="ue-header-img">
-                    <h2>Structure & Biomolécules</h2>
-                </header>
-                <div class="ue-content">
-                    <h3>Supports de Cours</h3>
-                    <div class="chapter-list">
-                        <div class="chapter-item"
-onclick="openPDFViewer('VOTRE_LIEN_DIRECT_MEDIAFIRE_PDF', 'Biomolécules -
-Cours PDF')">
-                            <i class="fa-solid fa-file-pdf" style="color:#ef4444; font-size:1.1rem;"></i>
-�
-�
- Cours
-PDF (Biomolécules)
-                        </div>
-                        <div class="chapter-item"
-onclick="openVideoViewer('VOTRE_LIEN_DIRECT_MEDIAFIRE_VIDEO', 'Biomolécules -
-Vidéo')">
-                            <i class="fa-solid fa-circle-play" style="color:#0284c7; font-size:1.1rem;"></i>
-�
-�
-
-Vidéo de Cours (Biomolécules)
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 3. ICM -->
-            <section id="sec-icm" class="ue-view-section">
-                <header class="ue-header">
-                    <button class="back-btn" onclick="switchTab('cours')"><i class="fa-solid
-fa-arrow-left"></i></button>
-                    <img src="assets/header-icm.jpg" alt="ICM" class="ue-header-img">
-                    <h2>ICM</h2>
-                </header>
-                <div class="ue-content">
-                    <h3>Supports de Cours</h3>
-                    <div class="chapter-list">
-                        <div class="chapter-item"
-onclick="openPDFViewer('VOTRE_LIEN_DIRECT_MEDIAFIRE_PDF', 'ICM - Cours PDF')">
-                            <i class="fa-solid fa-file-pdf" style="color:#ef4444; font-size:1.1rem;"></i>
-�
-�
- Cours
-PDF (ICM)
-                        </div>
-                        <div class="chapter-item"
-onclick="openVideoViewer('VOTRE_LIEN_DIRECT_MEDIAFIRE_VIDEO', 'ICM - Vidéo')">
-                            <i class="fa-solid fa-circle-play" style="color:#0284c7; font-size:1.1rem;"></i>
-�
-�
-
-Vidéo de Cours (ICM)
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 4. PHYSIOLOGIE -->
-            <section id="sec-physiologie" class="ue-view-section">
-                <header class="ue-header">
-                    <button class="back-btn" onclick="switchTab('cours')"><i class="fa-solid
-fa-arrow-left"></i></button>
-                    <img src="assets/header-physiologie.jpg" alt="Physiologie" class="ue-header-img">
-                    <h2>Physiologie</h2>
-                </header>
-                <div class="ue-content">
-                    <h3>Supports de Cours</h3>
-                    <div class="chapter-list">
-                        <div class="chapter-item"
-onclick="openPDFViewer('https://www.mediafire.com/file/mgmm22j7951f63e/%25C3%2589tape_buccale.ppt/fil
-e ', 'Physiologie - Cours
-PDF')">
-                            <i class="fa-solid fa-file-pdf" style="color:#ef4444; font-size:1.1rem;"></i>
-�
-�
- Cours
-PDF (Physiologie)
-                        </div>
-                        <div class="chapter-item"
-onclick="openVideoViewer('VOTRE_LIEN_DIRECT_MEDIAFIRE_VIDEO', 'Physiologie -
-Vidéo')">
-                            <i class="fa-solid fa-circle-play" style="color:#0284c7; font-size:1.1rem;"></i>
-�
-�
-
-Vidéo de Cours (Physiologie)
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 5. BIOMATH -->
-            <section id="sec-biomath" class="ue-view-section">
-                <header class="ue-header">
-                    <button class="back-btn" onclick="switchTab('cours')"><i class="fa-solid
-fa-arrow-left"></i></button>
-                    <img src="assets/header-biomath.jpg" alt="Biomath" class="ue-header-img">
-                    <h2>Biomath & Biophysique</h2>
-                </header>
-                <div class="ue-content">
-                    <h3>Supports de Cours</h3>
-                    <div class="chapter-list">
-                        <div class="chapter-item"
-onclick="openPDFViewer('VOTRE_LIEN_DIRECT_MEDIAFIRE_PDF', 'Biomath - Cours
-PDF')">
-                            <i class="fa-solid fa-file-pdf" style="color:#ef4444; font-size:1.1rem;"></i>
-�
-�
- Cours
-PDF (Biomath)
-                        </div>
-                        <div class="chapter-item"
-onclick="openVideoViewer('VOTRE_LIEN_DIRECT_MEDIAFIRE_VIDEO', 'Biomath -
-Vidéo')">
-                            <i class="fa-solid fa-circle-play" style="color:#0284c7; font-size:1.1rem;"></i>
-�
-�
-
-Vidéo de Cours (Biomath)
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 6. FRANÇAIS MÉDICAL -->
-            <section id="sec-francais" class="ue-view-section">
-                <header class="ue-header">
-                    <button class="back-btn" onclick="switchTab('cours')"><i class="fa-solid
-fa-arrow-left"></i></button>
-                    <img src="assets/header-francais.jpg" alt="Français Médical" class="ue-header-img">
-                    <h2>Français Médical</h2>
-                </header>
-                <div class="ue-content">
-                    <h3>Supports de Cours</h3>
-                    <div class="chapter-list">
-                        <div class="chapter-item"
-onclick="openPDFViewer('VOTRE_LIEN_DIRECT_MEDIAFIRE_PDF', 'Français - Cours
-PDF')">
-                            <i class="fa-solid fa-file-pdf" style="color:#ef4444; font-size:1.1rem;"></i>
-�
-�
- Cours
-PDF (Français Médical)
-                        </div>
-                        <div class="chapter-item"
-onclick="openVideoViewer('VOTRE_LIEN_DIRECT_MEDIAFIRE_VIDEO', 'Français -
-Vidéo')">
-                            <i class="fa-solid fa-circle-play" style="color:#0284c7; font-size:1.1rem;"></i>
-
-
-Vidéo de Cours (Français Médical)
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 7. BIOCELL -->
-            <section id="sec-biocell" class="ue-view-section">
-                <header class="ue-header">
-                    <button class="back-btn" onclick="switchTab('cours')"><i class="fa-solid
-fa-arrow-left"></i></button>
-                    <img src="assets/header-biocell.jpg" alt="Biocell" class="ue-header-img">
-                    <h2>Biocell & Tissu</h2>
-                </header>
-                <div class="ue-content">
-                    <h3>Supports de Cours</h3>
-                    <div class="chapter-list">
-                        <div class="chapter-item"
-onclick="openPDFViewer('VOTRE_LIEN_DIRECT_MEDIAFIRE_PDF', 'Biocell - Cours
-PDF')">
-                            <i class="fa-solid fa-file-pdf" style="color:#ef4444; font-size:1.1rem;"></i>
-�
-�
- Cours
-PDF (Biocell)
-                        </div>
-                        <div class="chapter-item"
-onclick="openVideoViewer('VOTRE_LIEN_DIRECT_MEDIAFIRE_VIDEO', 'Biocell -
-Vidéo')">
-                            <i class="fa-solid fa-circle-play" style="color:#0284c7; font-size:1.1rem;"></i>
-�
-�
-
-Vidéo de Cours (Biocell)
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 8. UE SPÉCIFIQUE -->
-            <section id="sec-uespecifique" class="ue-view-section">
-                <header class="ue-header">
-                    <button class="back-btn" onclick="switchTab('cours')"><i class="fa-solid
-fa-arrow-left"></i></button>
-                    <img src="assets/header-uespecifique.jpg" alt="UE Spécifique"
-class="ue-header-img">
-                    <h2>Unité Spécifique</h2>
-                </header>
-                <div class="ue-content">
-                    <h3>Supports de Cours</h3>
-                    <div class="chapter-list">
-                        <div class="chapter-item"
-onclick="openPDFViewer('VOTRE_LIEN_DIRECT_MEDIAFIRE_PDF', 'Spécifique - Cours
-PDF')">
-                            <i class="fa-solid fa-file-pdf" style="color:#ef4444; font-size:1.1rem;"></i>
-�
-�
- Cours
-PDF (Spécifique)
-                        </div>
-                        <div class="chapter-item"
-onclick="openVideoViewer('VOTRE_LIEN_DIRECT_MEDIAFIRE_VIDEO', 'Spécifique -
-Vidéo')">
-                            <i class="fa-solid fa-circle-play" style="color:#0284c7; font-size:1.1rem;"></i>
-�
-�
-
-Vidéo de Cours (Spécifique)
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-        </main>
-
-        <!-- VISIONNEUSE PLEIN ÉCRAN -->
-        <div id="media-viewer" class="viewer-modal">
-            <div class="viewer-header">
-                <span id="viewer-title">Document</span>
-                <button class="close-viewer-btn" onclick="closeViewer()"><i class="fa-solid
-fa-xmark"></i></button>
-            </div>
-            <div id="viewer-body" class="viewer-body"></div>
+      <!-- FORMULAIRE DE CONNEXION -->
+      <form id="login-form" onsubmit="submitLogin(event)">
+        <div class="auth-field">
+          <label for="login-email">Adresse Gmail</label>
+          <input type="email" id="login-email" class="auth-input" placeholder="exemple@gmail.com" required autocomplete="email">
         </div>
+        <div class="auth-field">
+          <label for="login-pass">Mot de passe</label>
+          <input type="password" id="login-pass" class="auth-input" placeholder="Mot de passe" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn-primary">Se connecter</button>
+      </form>
 
-        <!-- BOTTOM NAV -->
-        <nav class="bottom-nav">
-            <button class="nav-item active" onclick="switchTab('home')"><i class="fa-solid
-fa-house"></i><span>Home</span></button>
-            <button class="nav-item" onclick="switchTab('cours')"><i class="fa-solid
-fa-book"></i><span>Cours</span></button>
-        </nav>
+      <!-- FORMULAIRE D'INSCRIPTION SIMPLE -->
+      <form id="register-form" style="display:none;" onsubmit="submitRegister(event)">
+        <div class="auth-field">
+          <label for="reg-email">Adresse Gmail</label>
+          <input type="email" id="reg-email" class="auth-input" placeholder="exemple@gmail.com" required autocomplete="email">
+        </div>
+        <div class="auth-field">
+          <label for="reg-pass">Mot de passe (min. 6 caractères)</label>
+          <input type="password" id="reg-pass" class="auth-input" placeholder="Choisir un mot de passe" minlength="6" required autocomplete="new-password">
+        </div>
+        <button type="submit" class="btn-primary">S'inscrire</button>
+      </form>
+
+      <div id="auth-feedback" class="auth-msg"></div>
+    </div>
+  </section>
+
+  <!-- CONTENU COMPLET DE MED X -->
+  <div id="protected-app-shell">
+    <div style="padding: 10px 14px 0;">
+      <div class="session-bar">
+        <span>
+          <i class="fa-solid fa-circle-check" style="color:#4ade80;"></i>
+          <strong id="session-user-email">-</strong>
+          <span id="session-sub-badge" class="sub-pill">Abonnement: -</span>
+          <span id="session-admin-tag" class="admin-badge" style="display:none;">ADMIN</span>
+        </span>
+        <button type="button" class="logout-mini-btn" onclick="logoutMedX()">Déconnexion</button>
+      </div>
+
+      <!-- GESTIONNAIRE FIREBASE UTILISATEURS & ABONNEMENTS (ADMIN) -->
+      <div id="admin-accounts-panel" class="admin-panel-card" style="display:none;">
+        <h3><i class="fa-solid fa-crown"></i> Gestion Firebase : Utilisateurs &amp; Abonnements</h3>
+        <div id="admin-accounts-list"></div>
+      </div>
     </div>
 
-    <script>
-        function switchTab(tabId) {
-            document.querySelectorAll('.view-section').forEach(sec =>
-sec.classList.remove('active'));
-            document.querySelectorAll('.ue-view-section').forEach(sec =>
-sec.classList.remove('active'));
-            const target = document.getElementById('sec-' + tabId);
-            if (target) target.classList.add('active');
-            window.scrollTo(0, 0);
-        }
+    <main id="main-content">
+      <!-- HOME -->
+      <section id="sec-home" class="view-section active">
+        <div class="welcome-card">
+          <h2>Bonjour, Étudiant(e) !</h2>
+          <p>Accédez aux 20 leçons par UE, aux 20 vidéos par UE, aux QCM, au classement des étudiants et à la section À propos.</p>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <i class="fa-solid fa-book-open"></i>
+            <h3>8 UE • 20 Leçons</h3>
+            <span>Cours &amp; Vidéos par UE</span>
+          </div>
+          <div class="stat-box">
+            <i class="fa-solid fa-trophy"></i>
+            <h3 id="home-student-count">50 Étudiants</h3>
+            <span>Classement &amp; Notes /20</span>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="switchTab('cours')">Accéder aux Cours (20/UE)</button>
+        <button class="btn-secondary" onclick="switchTab('videos')"><i class="fa-solid fa-circle-play"></i> Voir les Vidéos (20/UE)</button>
+        <button class="btn-secondary" onclick="switchTab('classement')"><i class="fa-solid fa-trophy"></i> Classement (Étudiants)</button>
+        <button class="btn-secondary" onclick="switchTab('apropos')"><i class="fa-solid fa-circle-info"></i> À propos</button>
+      </section>
 
-        function openUE(ueId) {
-            document.querySelectorAll('.view-section').forEach(sec =>
-sec.classList.remove('active'));
-            const target = document.getElementById(ueId);
-            if (target) target.classList.add('active');
-            window.scrollTo(0, 0);
-        }
+      <!-- COURS (20 LEÇONS PAR UE) -->
+      <section id="sec-cours" class="view-section">
+        <h2 class="section-title">Cours par UE (20 Leçons)</h2>
+        <div class="subjects-grid" id="cours-ue-grid"></div>
+        <div class="ue-detail-panel" id="cours-ue-panel">
+          <div class="ue-detail-header">
+            <h3 id="cours-panel-title">Leçons PDF</h3>
+            <button class="back-inline-btn" onclick="closePanel('cours-ue-panel')">Fermer</button>
+          </div>
+          <div id="cours-lessons-list"></div>
+        </div>
+      </section>
 
-        function openPDFViewer(pdfUrl, title) {
-            document.getElementById('viewer-title').innerText = title;
-            const body = document.getElementById('viewer-body');
-            body.innerHTML = `<iframe
-src="https://docs.google.com/viewer?url=${encodeURIComponent(pdfUrl)}&embedded=true
-#toolbar=0"></iframe>`;
-            document.getElementById('media-viewer').classList.add('active');
-        }
+      <!-- VIDÉOS (20 VIDÉOS PAR UE) -->
+      <section id="sec-videos" class="view-section">
+        <h2 class="section-title">Vidéos par UE (20 Vidéos)</h2>
+        <div class="subjects-grid" id="videos-ue-grid"></div>
+        <div class="ue-detail-panel" id="videos-ue-panel">
+          <div class="ue-detail-header">
+            <h3 id="videos-panel-title">Vidéos</h3>
+            <button class="back-inline-btn" onclick="closePanel('videos-ue-panel')">Fermer</button>
+          </div>
+          <div id="videos-lessons-list"></div>
+        </div>
+      </section>
 
-        function openVideoViewer(videoUrl, title) {
-            document.getElementById('viewer-title').innerText = title;
-            const body = document.getElementById('viewer-body');
-            body.innerHTML = `
-                <video controls controlsList="nodownload" oncontextmenu="return false;" autoplay
-style="width:100%; height:100%;">
-                    <source src="${videoUrl}" type="video/mp4">
-                    Votre navigateur ne supporte pas la lecture vidéo.
-                </video>`;
-            document.getElementById('media-viewer').classList.add('active');
-        }
+      <!-- QCM -->
+      <section id="sec-qcm" class="view-section">
+        <h2 class="section-title">QCM par UE</h2>
+        <div class="subjects-grid" id="qcm-ue-grid"></div>
+        <div class="ue-detail-panel" id="qcm-ue-panel">
+          <div class="ue-detail-header">
+            <h3 id="qcm-panel-title">QCM</h3>
+            <button class="back-inline-btn" onclick="closePanel('qcm-ue-panel')">Fermer</button>
+          </div>
+          <div class="qcm-top-bar">
+            <span class="qcm-score-badge" id="qcm-score-display">Score: 0/0</span>
+            <button class="action-btn" onclick="resetCurrentQcm()">Refaire</button>
+          </div>
+          <div id="qcm-questions-list"></div>
+        </div>
+      </section>
 
-        function closeViewer() {
-            document.getElementById('media-viewer').classList.remove('active');
-            document.getElementById('viewer-body').innerHTML = '';
+      <!-- CLASSEMENT -->
+      <section id="sec-classement" class="view-section">
+        <h2 class="section-title">Classement &amp; Notes (/20)</h2>
+        <div id="leaderboard-container"></div>
+      </section>
+
+      <!-- À PROPOS -->
+      <section id="sec-apropos" class="view-section">
+        <h2 class="section-title">À propos de MedX</h2>
+        <div class="info-card">
+          <p class="info-line"><strong>Application :</strong> MedX - Révisions &amp; Concours de Santé</p>
+          <p class="info-line"><strong>Mise à jour automatique :</strong> Active (empreinte automatique du contenu <span id="about-build-hash">-</span>)</p>
+          <p class="info-line"><strong>Auteur :</strong> Dr RABIBISOA Herilala Nantenaina Pierre</p>
+          <p class="info-line"><strong>Contact :</strong> 0342002623 • rabherilala@gmail.com</p>
+          <p class="info-line"><strong>Compatibilité :</strong> Android 8, 9, 10, 11, 12, 13, 14+, WebView Android et toutes tailles d'écran.</p>
+          <button class="btn-primary" style="margin-top:8px;" onclick="switchTab('home')">Retour à Home</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- NAVIGATION BASSE -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="home" onclick="switchTab('home')"><i class="fa-solid fa-house"></i><span>Home</span></button>
+      <button class="nav-item" data-tab="cours" onclick="switchTab('cours')"><i class="fa-solid fa-book"></i><span>Cours</span></button>
+      <button class="nav-item" data-tab="videos" onclick="switchTab('videos')"><i class="fa-solid fa-circle-play"></i><span>Vidéos</span></button>
+      <button class="nav-item" data-tab="qcm" onclick="switchTab('qcm')"><i class="fa-solid fa-file-pen"></i><span>QCM</span></button>
+      <button class="nav-item" data-tab="classement" onclick="switchTab('classement')"><i class="fa-solid fa-trophy"></i><span>Classement</span></button>
+      <button class="nav-item" data-tab="apropos" onclick="switchTab('apropos')"><i class="fa-solid fa-circle-info"></i><span>À propos</span></button>
+    </nav>
+  </div>
+
+  <!-- LECTEUR PDF HAUTE LISIBILITÉ AVEC FILIGRANE -->
+  <div id="pdf-viewer-modal">
+    <div class="viewer-top-bar">
+      <span id="viewer-title-text" style="font-size:0.88rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:82%;">Leçon PDF</span>
+      <button class="viewer-close-btn" onclick="closePdfViewer()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="viewer-toolbar">
+      <button class="tool-btn" onclick="changePage(-1)">Préc.</button>
+      <span id="page-num-display">1/1</span>
+      <button class="tool-btn" onclick="changePage(1)">Suiv.</button>
+      <button class="tool-btn" onclick="adjustZoom(-0.25)">-</button>
+      <span id="zoom-level-display">100%</span>
+      <button class="tool-btn" onclick="adjustZoom(0.25)">+</button>
+      <button class="tool-btn" onclick="fitPdfToWidth()">Ajuster</button>
+    </div>
+    <div id="viewer-container" class="viewer-content-area">
+      <div id="pdf-loading" style="color:#38bdf8; margin-top:24px; font-size:0.9rem; font-weight:600;">Chargement haute netteté du PDF...</div>
+      <div class="pdf-canvas-container" id="canvas-wrapper" style="display:none;">
+        <canvas id="pdf-canvas"></canvas>
+      </div>
+      <div class="fallback-box" id="fallback-box">
+        <p>Ce lien nécessite une ouverture directe ou un téléchargement dans votre navigateur Android :</p>
+        <a id="fallback-external-link" href="#" target="_blank" rel="noopener noreferrer" class="fallback-link-btn">
+          Ouvrir le document directement
+        </a>
+      </div>
+    </div>
+    <div class="watermark-layer" id="pdf-watermark-layer"></div>
+  </div>
+
+  <!-- LECTEUR VIDÉO AVEC FILIGRANE -->
+  <div id="video-viewer-modal">
+    <div class="viewer-top-bar">
+      <span id="video-viewer-title" style="font-size:0.88rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:82%;">Vidéo</span>
+      <button class="viewer-close-btn" onclick="closeVideoViewer()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="video-player-area">
+      <div class="video-box">
+        <div id="video-player-container" style="width:100%; height:100%;"></div>
+        <div class="video-watermark-overlay" id="video-watermark-layer"></div>
+      </div>
+      <div style="margin-top:12px;">
+        <a id="video-external-link" href="#" target="_blank" rel="noopener noreferrer" class="fallback-link-btn">
+          Ouvrir la vidéo externe
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+if (!Array.prototype.find) {
+  Array.prototype.find = function (predicate) {
+    if (this == null) throw new TypeError("Array.prototype.find called on null or undefined");
+    var list = Object(this);
+    var length = list.length >>> 0;
+    var thisArg = arguments[1];
+    for (var i = 0; i < length; i++) {
+      var element = list[i];
+      if (predicate.call(thisArg, element, i, list)) return element;
+    }
+    return undefined;
+  };
+}
+
+var WATERMARK_TEXT = "MedX Dr RABIBISOA 0342002623";
+var memoryStore = {};
+
+function safeGet(key) {
+  try {
+    if (window.localStorage) return window.localStorage.getItem(key);
+  } catch (e) {}
+  return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+}
+
+function safeSet(key, value) {
+  var strVal = String(value);
+  memoryStore[key] = strVal;
+  try {
+    if (window.localStorage) window.localStorage.setItem(key, strVal);
+  } catch (e) {}
+}
+
+function safeRemove(key) {
+  delete memoryStore[key];
+  try {
+    if (window.localStorage) window.localStorage.removeItem(key);
+  } catch (e) {}
+}
+
+function escapeHtml(str) {
+  return String(str || "").replace(/[&<>'"]/g, function (m) {
+    return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[m];
+  });
+}
+
+/* =====================================================================
+   CONFIGURATION FIREBASE (AUTHENTIFICATION + FIRESTORE ABONNEMENTS)
+   Remplacez les valeurs ci-dessous par la configuration de votre projet Firebase.
+===================================================================== */
+var FIREBASE_CONFIG = {
+  apiKey: "VOTRE_API_KEY_FIREBASE",
+  authDomain: "VOTRE_PROJET.firebaseapp.com",
+  projectId: "VOTRE_PROJET",
+  storageBucket: "VOTRE_PROJET.appspot.com",
+  messagingSenderId: "VOTRE_SENDER_ID",
+  appId: "VOTRE_APP_ID"
+};
+
+var ADMIN_GMAIL = "rabherilala@gmail.com";
+var ADMIN_PASSWORD = "Herilala@11";
+
+var fbAuth = null;
+var fbDb = null;
+var firebaseReady = false;
+var currentActiveUser = null;
+var currentUserSub = null;
+
+var LOCAL_USERS_KEY = "MedX_Firebase_Users_Fallback_v1";
+
+function normalizeEmail(email) {
+  return String(email || "").trim().toLowerCase();
+}
+
+function isFirebaseConfigured() {
+  return Boolean(
+    FIREBASE_CONFIG &&
+    FIREBASE_CONFIG.apiKey &&
+    FIREBASE_CONFIG.apiKey.indexOf("VOTRE_") !== 0 &&
+    FIREBASE_CONFIG.projectId &&
+    FIREBASE_CONFIG.projectId.indexOf("VOTRE_") !== 0
+  );
+}
+
+function initFirebaseService() {
+  var pill = document.getElementById("firebase-connection-status");
+  if (!window.firebase) {
+    if (pill) pill.innerText = "Firebase SDK non chargé";
+    return;
+  }
+  try {
+    if (!firebase.apps.length) {
+      firebase.initializeApp(FIREBASE_CONFIG);
+    }
+    fbAuth = firebase.auth();
+    fbDb = firebase.firestore();
+    firebaseReady = isFirebaseConfigured();
+
+    if (pill) {
+      pill.innerText = firebaseReady
+        ? "Firebase connecté (Auth & Abonnements)"
+        : "Firebase prêt (Mode local de secours — config à renseigner)";
+    }
+
+    if (firebaseReady) {
+      fbAuth.onAuthStateChanged(function (user) {
+        if (user && user.email) {
+          handleAuthenticatedEmail(normalizeEmail(user.email), user.uid);
+        } else if (currentActiveUser && currentActiveUser.email === ADMIN_GMAIL) {
+          /* Session admin locale */
+        } else {
+          lockMedXShell();
         }
-    </script>
+      });
+    }
+  } catch (err) {
+    if (pill) pill.innerText = "Firebase : mode local actif";
+  }
+}
+
+function getFallbackUsers() {
+  try {
+    var raw = safeGet(LOCAL_USERS_KEY);
+    if (raw) {
+      var arr = JSON.parse(raw);
+      if (Array.isArray(arr)) return arr;
+    }
+  } catch (e) {}
+  return [];
+}
+
+function saveFallbackUsers(list) {
+  safeSet(LOCAL_USERS_KEY, JSON.stringify(list));
+}
+
+function buildDefaultSubscription(email) {
+  var norm = normalizeEmail(email);
+  if (norm === ADMIN_GMAIL) {
+    return {
+      email: norm,
+      role: "admin",
+      status: "active",
+      plan: "Illimité Admin",
+      expiresAt: null
+    };
+  }
+  return {
+    email: norm,
+    role: "student",
+    status: "pending",
+    plan: "En attente",
+    expiresAt: null
+  };
+}
+
+function isSubscriptionActive(sub) {
+  if (!sub) return false;
+  if (normalizeEmail(sub.email) === ADMIN_GMAIL) return true;
+  if (sub.status !== "active") return false;
+  if (sub.expiresAt) {
+    var expTime = new Date(sub.expiresAt).getTime();
+    if (!isNaN(expTime) && Date.now() > expTime) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function formatPlanDuration(planKey) {
+  var days = 30;
+  var label = "Mensuel (30j)";
+  if (planKey === "trimestriel") {
+    days = 90;
+    label = "Trimestriel (90j)";
+  } else if (planKey === "annuel") {
+    days = 365;
+    label = "Annuel (365j)";
+  } else if (planKey === "concours") {
+    days = 180;
+    label = "Spécial Concours (180j)";
+  }
+  var expDate = new Date(Date.now() + days * 86400000);
+  return {
+    plan: label,
+    expiresAt: expDate.toISOString(),
+    expiresLabel: expDate.toLocaleDateString("fr-FR")
+  };
+}
+
+function switchAuthTab(tab) {
+  var isLogin = tab !== "register";
+  document.getElementById("tab-btn-login").classList.toggle("active", isLogin);
+  document.getElementById("tab-btn-register").classList.toggle("active", !isLogin);
+  document.getElementById("login-form").style.display = isLogin ? "block" : "none";
+  document.getElementById("register-form").style.display = isLogin ? "none" : "block";
+  var fb = document.getElementById("auth-feedback");
+  fb.className = "auth-msg";
+  fb.innerHTML = "";
+}
+
+function showFeedback(type, html) {
+  var fb = document.getElementById("auth-feedback");
+  fb.className = "auth-msg " + type;
+  fb.innerHTML = html;
+}
+
+function upsertUserRecord(email, subData, callback) {
+  var norm = normalizeEmail(email);
+  var list = getFallbackUsers();
+  var idx = -1;
+  for (var i = 0; i < list.length; i++) {
+    if (normalizeEmail(list[i].email) === norm) {
+      idx = i;
+      break;
+    }
+  }
+  var merged = Object.assign(
+    idx >= 0 ? list[idx] : buildDefaultSubscription(norm),
+    subData,
+    { email: norm, updatedAt: new Date().toISOString() }
+  );
+  if (idx >= 0) list[idx] = merged;
+  else list.push(merged);
+  saveFallbackUsers(list);
+
+  if (firebaseReady && fbDb) {
+    fbDb.collection("medx_users").doc(encodeURIComponent(norm)).set(merged, { merge: true })
+      .then(function () { if (callback) callback(null, merged); })
+      ["catch"](function () { if (callback) callback(null, merged); });
+  } else if (callback) {
+    callback(null, merged);
+  }
+}
+
+function fetchUserSubscription(email, callback) {
+  var norm = normalizeEmail(email);
+  var fallbackItem = null;
+  var list = getFallbackUsers();
+  for (var i = 0; i < list.length; i++) {
+    if (normalizeEmail(list[i].email) === norm) {
+      fallbackItem = list[i];
+      break;
+    }
+  }
+
+  if (firebaseReady && fbDb) {
+    fbDb.collection("medx_users").doc(encodeURIComponent(norm)).get()
+      .then(function (doc) {
+        if (doc && doc.exists) {
+          var data = Object.assign(buildDefaultSubscription(norm), doc.data());
+          callback(null, data);
+        } else {
+          callback(null, fallbackItem || buildDefaultSubscription(norm));
+        }
+      })
+      ["catch"](function () {
+        callback(null, fallbackItem || buildDefaultSubscription(norm));
+      });
+  } else {
+    callback(null, fallbackItem || buildDefaultSubscription(norm));
+  }
+}
+
+function submitRegister(e) {
+  e.preventDefault();
+  var email = normalizeEmail(document.getElementById("reg-email").value);
+  var pass = document.getElementById("reg-pass").value;
+
+  if (!email.endsWith("@gmail.com")) {
+    showFeedback("error", "Veuillez saisir une adresse <strong>@gmail.com</strong>.");
+    return;
+  }
+  if (email === ADMIN_GMAIL) {
+    showFeedback("error", "Compte administrateur réservé.");
+    return;
+  }
+
+  var initialSub = {
+    email: email,
+    role: "student",
+    status: "pending",
+    plan: "En attente",
+    expiresAt: null,
+    createdAt: new Date().toISOString()
+  };
+
+  if (firebaseReady && fbAuth) {
+    fbAuth.createUserWithEmailAndPassword(email, pass)
+      .then(function (cred) {
+        initialSub.uid = cred.user ? cred.user.uid : "";
+        upsertUserRecord(email, initialSub, function () {
+          fbAuth.signOut();
+          showFeedback(
+            "pending",
+            "Inscription détectée dans Firebase pour <strong>" + escapeHtml(email) + "</strong>.<br>" +
+            "Abonnement : <strong>En attente d'activation</strong> par l'administrateur."
+          );
+        });
+      })
+      ["catch"](function (err) {
+        if (err && err.code === "auth/email-already-in-use") {
+          upsertUserRecord(email, initialSub, function () {
+            showFeedback(
+              "pending",
+              "Compte déjà existant sur Firebase (<strong>" + escapeHtml(email) + "</strong>). En attente d'abonnement actif."
+            );
+          });
+        } else {
+          showFeedback("error", escapeHtml(err && err.message ? err.message : "Erreur d'inscription Firebase."));
+        }
+      });
+  } else {
+    upsertUserRecord(email, initialSub, function () {
+      showFeedback(
+        "pending",
+        "Inscription enregistrée pour <strong>" + escapeHtml(email) + "</strong>.<br>" +
+        "En attente d'activation d'abonnement par l'administrateur."
+      );
+    });
+  }
+}
+
+function submitLogin(e) {
+  e.preventDefault();
+  var email = normalizeEmail(document.getElementById("login-email").value);
+  var pass = document.getElementById("login-pass").value;
+
+  /* Administrateur */
+  if (email === ADMIN_GMAIL) {
+    if (pass === ADMIN_PASSWORD) {
+      var adminSub = buildDefaultSubscription(ADMIN_GMAIL);
+      upsertUserRecord(ADMIN_GMAIL, adminSub, function () {
+        unlockMedXShell(ADMIN_GMAIL, adminSub, true);
+      });
+    } else {
+      showFeedback("error", "Mot de passe administrateur incorrect.");
+    }
+    return;
+  }
+
+  if (firebaseReady && fbAuth) {
+    fbAuth.signInWithEmailAndPassword(email, pass)
+      .then(function (cred) {
+        var uid = cred.user ? cred.user.uid : "";
+        upsertUserRecord(email, { lastLoginAt: new Date().toISOString(), uid: uid }, function () {
+          handleAuthenticatedEmail(email, uid);
+        });
+      })
+      ["catch"](function () {
+        showFeedback("error", "Identifiants Gmail / mot de passe invalides sur Firebase.");
+      });
+  } else {
+    fetchUserSubscription(email, function (err, sub) {
+      var list = getFallbackUsers();
+      var exists = list.some(function (u) { return normalizeEmail(u.email) === email; });
+      if (!exists) {
+        showFeedback("pending", "Aucun compte détecté pour <strong>" + escapeHtml(email) + "</strong>. Veuillez vous inscrire.");
+        return;
+      }
+      if (!isSubscriptionActive(sub)) {
+        showFeedback(
+          "pending",
+          "<strong>Abonnement inactif ou expiré :</strong><br>" +
+          "Votre compte <strong>" + escapeHtml(email) + "</strong> doit être activé par l'administrateur."
+        );
+        return;
+      }
+      unlockMedXShell(email, sub, false);
+    });
+  }
+}
+
+function handleAuthenticatedEmail(email, uid) {
+  var norm = normalizeEmail(email);
+  var isAdmin = norm === ADMIN_GMAIL;
+  fetchUserSubscription(norm, function (err, sub) {
+    var record = sub || buildDefaultSubscription(norm);
+    if (uid && !record.uid) record.uid = uid;
+    if (!isAdmin && !isSubscriptionActive(record)) {
+      if (fbAuth) {
+        try { fbAuth.signOut(); } catch (e) {}
+      }
+      lockMedXShell();
+      var expText = record.expiresAt ? (" (Expiré le " + new Date(record.expiresAt).toLocaleDateString("fr-FR") + ")") : "";
+      showFeedback(
+        "pending",
+        "<strong>Accès bloqué — Abonnement non actif" + escapeHtml(expText) + " :</strong><br>" +
+        "Compte <strong>" + escapeHtml(norm) + "</strong> en attente d'activation par l'administrateur."
+      );
+      return;
+    }
+    unlockMedXShell(norm, record, isAdmin);
+  });
+}
+
+function unlockMedXShell(email, sub, isAdmin) {
+  currentActiveUser = { email: email, isAdmin: isAdmin };
+  currentUserSub = sub;
+
+  document.getElementById("auth-gate-screen").style.display = "none";
+  document.getElementById("protected-app-shell").classList.add("unlocked");
+  document.getElementById("session-user-email").innerText = email;
+
+  var expSuffix = sub && sub.expiresAt ? (" • Exp: " + new Date(sub.expiresAt).toLocaleDateString("fr-FR")) : "";
+  document.getElementById("session-sub-badge").innerText = (sub && sub.plan ? sub.plan : "Actif") + expSuffix;
+
+  var adminTag = document.getElementById("session-admin-tag");
+  var adminPanel = document.getElementById("admin-accounts-panel");
+  if (isAdmin) {
+    adminTag.style.display = "inline-block";
+    adminPanel.style.display = "block";
+    renderAdminSubscriptionsList();
+  } else {
+    adminTag.style.display = "none";
+    adminPanel.style.display = "none";
+  }
+
+  autoSyncApplication(true);
+}
+
+function lockMedXShell() {
+  currentActiveUser = null;
+  currentUserSub = null;
+  document.getElementById("protected-app-shell").classList.remove("unlocked");
+  document.getElementById("auth-gate-screen").style.display = "flex";
+}
+
+function logoutMedX() {
+  if (fbAuth) {
+    try { fbAuth.signOut(); } catch (e) {}
+  }
+  lockMedXShell();
+  switchAuthTab("login");
+}
+
+function activateSubscriptionForUser(email, planKey) {
+  var norm = normalizeEmail(email);
+  var info = formatPlanDuration(planKey || "mensuel");
+  upsertUserRecord(norm, {
+    status: "active",
+    plan: info.plan,
+    expiresAt: info.expiresAt,
+    activatedAt: new Date().toISOString()
+  }, function () {
+    renderAdminSubscriptionsList();
+  });
+}
+
+function suspendSubscriptionForUser(email) {
+  var norm = normalizeEmail(email);
+  upsertUserRecord(norm, {
+    status: "suspended",
+    plan: "Suspendu",
+    expiresAt: null
+  }, function () {
+    renderAdminSubscriptionsList();
+  });
+}
+
+function renderAdminSubscriptionsList() {
+  var container = document.getElementById("admin-accounts-list");
+  if (!container) return;
+
+  function drawRows(users) {
+    var filtered = users.filter(function (u) {
+      return normalizeEmail(u.email) !== ADMIN_GMAIL;
+    });
+    if (filtered.length === 0) {
+      container.innerHTML = '<div style="font-size:0.76rem; color:#94a3b8;">Aucun utilisateur étudiant détecté pour le moment.</div>';
+      return;
+    }
+    var html = "";
+    for (var i = 0; i < filtered.length; i++) {
+      var u = filtered[i];
+      var active = isSubscriptionActive(u);
+      var expStr = u.expiresAt ? (" • Jusqu'au " + new Date(u.expiresAt).toLocaleDateString("fr-FR")) : "";
+      var selectId = "plan-select-" + i;
+      html += '<div class="admin-row">' +
+        '<div><strong>' + escapeHtml(u.email) + '</strong><br>' +
+        '<span style="color:' + (active ? '#4ade80' : '#fbbf24') + '; font-size:0.7rem;">' +
+        (active ? ('Actif — ' + escapeHtml(u.plan || 'Abonné') + escapeHtml(expStr)) : ('Inactif (' + escapeHtml(u.status || 'en attente') + ')')) +
+        '</span></div>' +
+        '<div class="admin-actions-row">' +
+        '<select id="' + selectId + '" class="plan-select">' +
+        '<option value="mensuel">30 jours</option>' +
+        '<option value="trimestriel">90 jours</option>' +
+        '<option value="concours">180 jours</option>' +
+        '<option value="annuel">365 jours</option>' +
+        '</select>' +
+        '<button type="button" class="approve-btn" onclick="activateSubscriptionForUser(\'' + escapeHtml(u.email) + '\', document.getElementById(\'' + selectId + '\').value)">Activer</button>' +
+        '<button type="button" class="revoke-btn" onclick="suspendSubscriptionForUser(\'' + escapeHtml(u.email) + '\')">Bloquer</button>' +
+        '</div></div>';
+    }
+    container.innerHTML = html;
+  }
+
+  if (firebaseReady && fbDb) {
+    fbDb.collection("medx_users").get()
+      .then(function (snap) {
+        var cloudList = [];
+        snap.forEach(function (doc) {
+          cloudList.push(doc.data());
+        });
+        saveFallbackUsers(cloudList);
+        drawRows(cloudList);
+      })
+      ["catch"](function () {
+        drawRows(getFallbackUsers());
+      });
+  } else {
+    drawRows(getFallbackUsers());
+  }
+}
+
+/* =====================================================================
+   DONNÉES DES UE, COURS, VIDÉOS, QCM ET CLASSEMENT
+===================================================================== */
+var UE_META = [
+  { key: "anatomie", label: "Anatomie", banner: "banner-anatomie", icon: "fa-bone" },
+  { key: "biomolecules", label: "Biomolécules", banner: "banner-biomolecules", icon: "fa-dna" },
+  { key: "icm", label: "ICM", banner: "banner-icm", icon: "fa-pills" },
+  { key: "physiologie", label: "Physiologie", banner: "banner-physiologie", icon: "fa-heart-pulse" },
+  { key: "biomath", label: "Biomath", banner: "banner-biomath", icon: "fa-calculator" },
+  { key: "francais", label: "Français Médical", banner: "banner-francais", icon: "fa-language" },
+  { key: "biocell", label: "Biocell & Tissu", banner: "banner-biocell", icon: "fa-microscope" },
+  { key: "uespecifique", label: "UE Spécifique", banner: "banner-uespecifique", icon: "fa-user-doctor" }
+];
+
+var CATALOGUE_COURS = {
+  anatomie: [
+    { titre: "Leçon 1: Généralité de L'anatomie", lien: "assets/anatomie/ANATOMIE GENERALE -1.pdf" },
+    { titre: "Leçon 2: Anatomie des nerfs", lien: "assets/anatomie/anat de nerf paces.pdf" },
+    { titre: "Leçon 3: Anatomie de l'oesophage", lien: "assets/anatomie/01 ESOPHAGE.pdf" },
+    { titre: "Leçon 4: Anatomie de l'estomac", lien: "assets/anatomie/02 ESTOMAC.pdf" },
+    { titre: "Leçon 5: Anatomie de la rate", lien: "assets/anatomie/Anatomie de la rate.pdf" },
+    { titre: "Leçon 6: Anatomie du duodénum", lien: "assets/anatomie/07 DUODENUM (BLOC DUODENO-PANCREAS).pdf" },
+    { titre: "Leçon 7: Anatomie de la vessie Pr Yoël", lien: "assets/anatomie/rein/Anatomie de la vessie PACES-1.pdf" },
+    { titre: "Leçon 8: Anatomie", lien: "" },
+    { titre: "Leçon 9: Anatomie", lien: "" },
+    { titre: "Leçon 10: Anatomie", lien: "" },
+    { titre: "Leçon 11: Anatomie", lien: "" },
+    { titre: "Leçon 12: Anatomie", lien: "" },
+    { titre: "Leçon 13: Anatomie", lien: "" },
+    { titre: "Leçon 14: Anatomie", lien: "" },
+    { titre: "Leçon 15: Anatomie", lien: "" },
+    { titre: "Leçon 16: Anatomie", lien: "" },
+    { titre: "Leçon 17: Anatomie", lien: "" },
+    { titre: "Leçon 18: Anatomie", lien: "" },
+    { titre: "Leçon 19: Anatomie", lien: "" },
+    { titre: "Leçon 20: Anatomie", lien: "" }
+  ],
+  biomolecules: [
+    { titre: "Leçon 1: Chimie Dr Dina", lien: "assets/anatomie/sfb/Cours chimie PACES.pdf" },
+    { titre: "Leçon 2: acides nucléiques Pr Doll", lien: "assets/anatomie/sfb/Acide-nucleique-Pr-Doll-Rakoto.pdf" },
+    { titre: "Leçon 3: Lipides Pr Doll", lien: "assets/anatomie/sfb/Lipides Pr Doll Rakoto.pdf" },
+    { titre: "Leçon 4: Acides aminés, peptide et protéines Pr Doll", lien: "assets/anatomie/sfb/Aa, peptides, protéines.pdf" },
+    { titre: "Leçon 5: Biomolécules", lien: "" },
+    { titre: "Leçon 6: Biomolécules", lien: "" },
+    { titre: "Leçon 7: Biomolécules", lien: "" },
+    { titre: "Leçon 8: Biomolécules", lien: "" },
+    { titre: "Leçon 9: Biomolécules", lien: "" },
+    { titre: "Leçon 10: Biomolécules", lien: "" },
+    { titre: "Leçon 11: Biomolécules", lien: "" },
+    { titre: "Leçon 12: Biomolécules", lien: "" },
+    { titre: "Leçon 13: Biomolécules", lien: "" },
+    { titre: "Leçon 14: Biomolécules", lien: "" },
+    { titre: "Leçon 15: Biomolécules", lien: "" },
+    { titre: "Leçon 16: Biomolécules", lien: "" },
+    { titre: "Leçon 17: Biomolécules", lien: "" },
+    { titre: "Leçon 18: Biomolécules", lien: "" },
+    { titre: "Leçon 19: Biomolécules", lien: "" },
+    { titre: "Leçon 20: Biomolécules", lien: "" }
+  ],
+  icm: Array.from({ length: 20 }, function (_, idx) {
+    return { titre: "Leçon " + (idx + 1) + ": ICM", lien: "" };
+  }),
+  physiologie: [
+    { titre: "Leçon 1: Généralité Physiologie digestif", lien: "assets/anatomie/phyysiologie/digestive/Gnralits.pdf" },
+    { titre: "Leçon 2: Physiologie (étape buccale)", lien: "assets/anatomie/phyysiologie/digestive/Etape_buccaleCORR.pdf" },
+    { titre: "Leçon 3: Physiologie", lien: "" },
+    { titre: "Leçon 4: Physiologie digestif (étapes gastrique)", lien: "assets/anatomie/phyysiologie/digestive/Etapegastrique.pdf" },
+    { titre: "Leçon 5: Physiologie digestif (Étape intestinale)", lien: "assets/anatomie/phyysiologie/digestive/Etapeintestinale.pdf" },
+    { titre: "Leçon 6: Physiologie digestif (étapes colique)", lien: "assets/anatomie/phyysiologie/digestive/Etapecolique.pdf" },
+    { titre: "Leçon 7: Physiologie cardiaque", lien: "assets/anatomie/phyysiologie/circulatoire/PHYSIOLOGIE CARDIO-CIRCULATOIRE-1paces.pdf" },
+    { titre: "Leçon 8: Physiologie", lien: "" },
+    { titre: "Leçon 9: Physiologie", lien: "" },
+    { titre: "Leçon 10: Physiologie", lien: "" },
+    { titre: "Leçon 11: Physiologie", lien: "" },
+    { titre: "Leçon 12: Physiologie", lien: "" },
+    { titre: "Leçon 13: Physiologie", lien: "" },
+    { titre: "Leçon 14: Physiologie", lien: "" },
+    { titre: "Leçon 15: Physiologie", lien: "" },
+    { titre: "Leçon 16: Physiologie", lien: "" },
+    { titre: "Leçon 17: Physiologie", lien: "" },
+    { titre: "Leçon 18: Physiologie", lien: "" },
+    { titre: "Leçon 19: Physiologie", lien: "" },
+    { titre: "Leçon 20: Physiologie", lien: "" }
+  ],
+  biomath: Array.from({ length: 20 }, function (_, idx) {
+    return { titre: "Leçon " + (idx + 1) + ": Biomath", lien: "" };
+  }),
+  francais: Array.from({ length: 20 }, function (_, idx) {
+    return { titre: "Leçon " + (idx + 1) + ": Français Médical", lien: "" };
+  }),
+  biocell: [
+    { titre: "Leçon 1: Biocell boky Pr Rakotroka", lien: "assets/anatomie/biocell et tissu/BIOCELL.pdf" }
+  ].concat(Array.from({ length: 19 }, function (_, idx) {
+    return { titre: "Leçon " + (idx + 2) + ": Biocell & Tissu", lien: "" };
+  })),
+  uespecifique: [
+    { titre: "Leçon 1: Ostéologie (Anatomie du crâne vol 1)", lien: "assets/anatomie/ue spésifique/osteo/ANATOMIE DU CRANE 2023 volume 1 PACES TANA.pdf" },
+    { titre: "Leçon 2: UE Spécifique", lien: "assets/anatomie/ue spésifique/irm/L'examen_au_scanner(360p).mp4" },
+    { titre: "Leçon 3: Embryologie (Tous matière Pr Rakotroka)", lien: "assets/anatomie/ue spésifique/embryo/Pr RAKOTROKA tous matière (3 matières)....pdf" }
+  ].concat(Array.from({ length: 17 }, function (_, idx) {
+    return { titre: "Leçon " + (idx + 4) + ": UE Spécifique", lien: "" };
+  }))
+};
+
+var CATALOGUE_VIDEOS = {
+  anatomie: Array.from({ length: 20 }, function (_, idx) {
+    return { titre: "Vidéo " + (idx + 1) + ": Anatomie", lien: "" };
+  }),
+  biomolecules: Array.from({ length: 20 }, function (_, idx) {
+    return { titre: "Vidéo " + (idx + 1) + ": Biomolécules", lien: "" };
+  }),
+  icm: Array.from({ length: 20 }, function (_, idx) {
+    return { titre: "Vidéo " + (idx + 1) + ": ICM", lien: "" };
+  }),
+  physiologie: Array.from({ length: 20 }, function (_, idx) {
+    return { titre: "Vidéo " + (idx + 1) + ": Physiologie", lien: "" };
+  }),
+  biomath: Array.from({ length: 20 }, function (_, idx) {
+    return { titre: "Vidéo " + (idx + 1) + ": Biomath", lien: "" };
+  }),
+  francais: Array.from({ length: 20 }, function (_, idx) {
+    return { titre: "Vidéo " + (idx + 1) + ": Français Médical", lien: "" };
+  }),
+  biocell: Array.from({ length: 20 }, function (_, idx) {
+    return { titre: "Vidéo " + (idx + 1) + ": Biocell & Tissu", lien: "" };
+  }),
+  uespecifique: [
+    { titre: "Vidéo 1: Examen au scanner", lien: "assets/anatomie/ue spésifique/irm/L'examen_au_scanner(360p).mp4" }
+  ].concat(Array.from({ length: 19 }, function (_, idx) {
+    return { titre: "Vidéo " + (idx + 2) + ": UE Spécifique", lien: "" };
+  }))
+};
+
+var QCM_PAR_UE = {
+  anatomie: [
+    {
+      question: "Par quel orifice de la base du crâne passe le nerf mandibulaire (V3)?",
+      options: ["Le foramen ovale", "Le canal optique", "Le foramen stylomastoïdien", "La lame criblée de l'ethmoïde"],
+      correctIndex: 0,
+      explanation: "Le nerf mandibulaire (V3) traverse le foramen ovale."
+    },
+    {
+      question: "Où se trouve le foie ?",
+      options: ["Dans l'hypochondre gauche", "Dans l'hypochondre droit", "Dans la zone pelvienne", "Dans la cage thoracique"],
+      correctIndex: 1,
+      explanation: "Le foie se trouve principalement dans l'hypochondre droit."
+    }
+  ],
+  biomolecules: [
+    {
+      question: "Quelle liaison relie deux acides aminés au sein d'une chaîne polypeptidique ?",
+      options: ["Liaison glycosidique", "Liaison peptidique", "Liaison phosphodiester", "Liaison ester"],
+      correctIndex: 1,
+      explanation: "La liaison peptidique relie deux acides aminés."
+    }
+  ],
+  icm: [
+    {
+      question: "Quelle voie d'administration offre une biodisponibilité de 100%?",
+      options: ["Voie orale", "Voie intraveineuse (IV)", "Voie sous-cutanée", "Voie rectale"],
+      correctIndex: 1,
+      explanation: "La voie intraveineuse offre une biodisponibilité de 100%."
+    }
+  ],
+  physiologie: [
+    {
+      question: "Quelle structure constitue le pacemaker physiologique principal du cœur ?",
+      options: ["Nœud atrio-ventriculaire", "Faisceau de His", "Nœud sino-atrial", "Fibres de Purkinje"],
+      correctIndex: 2,
+      explanation: "Le nœud sino-atrial impose le rythme sinusal normal."
+    }
+  ],
+  biomath: [
+    {
+      question: "Que mesure la sensibilité d'un test diagnostique ?",
+      options: ["P(T+|M+)", "P(T-|M-)", "La prévalence", "La VPN"],
+      correctIndex: 0,
+      explanation: "La sensibilité correspond à la probabilité P(T+|M+)."
+    }
+  ],
+  francais: [
+    {
+      question: "Que signifie le préfixe médical « brady- » ?",
+      options: ["Rapide", "Lent", "Douloureux", "Absent"],
+      correctIndex: 1,
+      explanation: "Brady- signifie lent."
+    }
+  ],
+  biocell: [
+    {
+      question: "Quel organite cellulaire produit l'ATP par phosphorylation oxydative ?",
+      options: ["Appareil de Golgi", "Lysosome", "Mitochondrie", "Peroxysome"],
+      correctIndex: 2,
+      explanation: "La mitochondrie produit l'ATP."
+    }
+  ],
+  uespecifique: [
+    {
+      question: "Quel signe clinique évoque une hémorragie digestive haute ?",
+      options: ["Hématémèse", "Hématurie", "Hémoptysie", "Épistaxis"],
+      correctIndex: 0,
+      explanation: "L'hématémèse est un vomissement de sang d'origine digestive haute."
+    }
+  ]
+};
+
+var ETUDIANTS_NOTES = [
+  { name: "RABIBISOA H.", notes: { anatomie: 16, biomolecules: 16.5, icm: 15, physiologie: 18, biomath: 20, francais: 16.5, biocell: 16, uespecifique: 16.5 } },
+  { name: "Santatra Arivelo.", notes: { anatomie: 18, biomolecules: 16.5, icm: 16, physiologie: 17, biomath: 16, francais: 17, biocell: 17.5, uespecifique: 16.5 } },
+  { name: "Jaovita E.", notes: { anatomie: 18, biomolecules: 16.5, icm: 15, physiologie: 15, biomath: 18, francais: 15, biocell: 17.5, uespecifique: 16.5 } },
+  { name: "Andrianina R.", notes: { anatomie: 17.5, biomolecules: 16.5, icm: 16, physiologie: 17, biomath: 16, francais: 16.5, biocell: 17.5, uespecifique: 16.5 } },
+  { name: "Rakotoarisoa M.", notes: { anatomie: 16.5, biomolecules: 16, icm: 15.5, physiologie: 16.5, biomath: 15.5, francais: 16, biocell: 16.5, uespecifique: 16 } },
+  { name: "Rasoanaivo T.", notes: { anatomie: 16, biomolecules: 15.5, icm: 15, physiologie: 16, biomath: 15, francais: 15.5, biocell: 16, uespecifique: 15.5 } },
+  { name: "Randrianasolo K.", notes: { anatomie: 15.5, biomolecules: 15, icm: 15, physiologie: 15.5, biomath: 14.5, francais: 15.5, biocell: 15.5, uespecifique: 15 } },
+  { name: "Ravelomanana S.", notes: { anatomie: 15, biomolecules: 15, icm: 14.5, physiologie: 15.5, biomath: 14.5, francais: 15, biocell: 15, uespecifique: 15 } }
+];
+
+var AUTO_SYNC_KEY = "MedX_Auto_Fingerprint";
+var lastDetectedFingerprint = "";
+
+function computeContentFingerprint() {
+  var payload = JSON.stringify({
+    cours: CATALOGUE_COURS,
+    videos: CATALOGUE_VIDEOS,
+    qcm: QCM_PAR_UE,
+    etudiants: ETUDIANTS_NOTES,
+    ue: UE_META
+  });
+  var hash = 2166136261;
+  for (var i = 0; i < payload.length; i++) {
+    hash ^= payload.charCodeAt(i);
+    hash = (hash * 16777619) >>> 0;
+  }
+  return "MX-" + hash.toString(16).toUpperCase();
+}
+
+function autoSyncApplication(forceRefreshUi) {
+  var currentFingerprint = computeContentFingerprint();
+  var previousFingerprint = safeGet(AUTO_SYNC_KEY);
+  var badge = document.getElementById("auto-sync-badge");
+  var aboutHash = document.getElementById("about-build-hash");
+  if (badge) badge.innerText = "À jour " + currentFingerprint;
+  if (aboutHash) aboutHash.innerText = currentFingerprint;
+  if (previousFingerprint !== currentFingerprint || lastDetectedFingerprint !== currentFingerprint || forceRefreshUi) {
+    safeSet(AUTO_SYNC_KEY, currentFingerprint);
+    lastDetectedFingerprint = currentFingerprint;
+    refreshAllViews();
+  }
+}
+
+function refreshAllViews() {
+  var homeCount = document.getElementById("home-student-count");
+  if (homeCount) homeCount.innerText = ETUDIANTS_NOTES.length + " Étudiants";
+
+  renderGrid("cours-ue-grid", "openCoursUe", function (ueKey) {
+    var list = CATALOGUE_COURS[ueKey] || [];
+    var ready = list.filter(function (x) { return x.lien && x.lien.trim() !== ""; }).length;
+    return list.length + " leçons (" + ready + " prête" + (ready > 1 ? "s" : "") + ")";
+  });
+
+  renderGrid("videos-ue-grid", "openVideosUe", function (ueKey) {
+    var list = CATALOGUE_VIDEOS[ueKey] || [];
+    var ready = list.filter(function (x) { return x.lien && x.lien.trim() !== ""; }).length;
+    return list.length + " vidéos (" + ready + " prête" + (ready > 1 ? "s" : "") + ")";
+  });
+
+  renderGrid("qcm-ue-grid", "openQcmUe", function (ueKey) {
+    var n = (QCM_PAR_UE[ueKey] || []).length;
+    return n + (n > 1 ? " questions" : " question");
+  });
+
+  renderLeaderboard();
+}
+
+function renderGrid(containerId, onSelectUe, countLabelFn) {
+  var grid = document.getElementById(containerId);
+  if (!grid) return;
+  var html = "";
+  for (var i = 0; i < UE_META.length; i++) {
+    var ue = UE_META[i];
+    html += '<div class="subject-card" onclick="' + onSelectUe + '(\'' + ue.key + '\')">' +
+      '<div class="subject-banner ' + ue.banner + '"><i class="fa-solid ' + ue.icon + '"></i></div>' +
+      '<div class="card-content"><h3>' + escapeHtml(ue.label) + '</h3><span class="progress-text">' + escapeHtml(countLabelFn(ue.key)) + '</span></div>' +
+      '</div>';
+  }
+  grid.innerHTML = html;
+}
+
+function isPdfFile(url) {
+  var clean = String(url || "").trim().toLowerCase();
+  return /\.pdf(\?.*)?$/.test(clean) || /drive\.google\.com\/file\/d\//.test(clean);
+}
+
+var OFFLINE_DB_NAME = "MedX_App_Offline_Vault";
+var OFFLINE_STORE_NAME = "media_blobs";
+var OFFLINE_INDEX_KEY = "MedX_Offline_Index_v1";
+var offlineDbInstance = null;
+var offlineIndexMap = {};
+var activeObjectUrls = [];
+
+function loadOfflineIndex() {
+  try {
+    var raw = safeGet(OFFLINE_INDEX_KEY);
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") offlineIndexMap = parsed;
+    }
+  } catch (e) {}
+}
+
+function saveOfflineIndex() {
+  try {
+    safeSet(OFFLINE_INDEX_KEY, JSON.stringify(offlineIndexMap));
+  } catch (e) {}
+}
+
+function getMediaStorageId(kind, ueKey, idx, url) {
+  var cleanUrl = String(url || "").trim();
+  var h = 2166136261;
+  var raw = kind + "|" + ueKey + "|" + idx + "|" + cleanUrl;
+  for (var i = 0; i < raw.length; i++) {
+    h ^= raw.charCodeAt(i);
+    h = (h * 16777619) >>> 0;
+  }
+  return kind + "_" + ueKey + "_" + idx + "_" + h.toString(16);
+}
+
+function isMediaStoredLocally(mediaId) {
+  return Boolean(mediaId && offlineIndexMap && offlineIndexMap[mediaId]);
+}
+
+function openOfflineDb(callback) {
+  if (offlineDbInstance) {
+    callback(null, offlineDbInstance);
+    return;
+  }
+  if (!window.indexedDB) {
+    callback(new Error("IndexedDB indisponible."), null);
+    return;
+  }
+  try {
+    var req = window.indexedDB.open(OFFLINE_DB_NAME, 1);
+    req.onupgradeneeded = function (event) {
+      var db = event.target.result;
+      if (!db.objectStoreNames.contains(OFFLINE_STORE_NAME)) {
+        db.createObjectStore(OFFLINE_STORE_NAME, { keyPath: "id" });
+      }
+    };
+    req.onsuccess = function (event) {
+      offlineDbInstance = event.target.result;
+      callback(null, offlineDbInstance);
+    };
+    req.onerror = function () {
+      callback(req.error || new Error("Erreur IndexedDB."), null);
+    };
+  } catch (e) {
+    callback(e, null);
+  }
+}
+
+function putMediaBlobInApp(mediaId, blob, metaObj, callback) {
+  openOfflineDb(function (err, db) {
+    if (err || !db) {
+      callback(err || new Error("Base locale indisponible."));
+      return;
+    }
+    try {
+      var tx = db.transaction([OFFLINE_STORE_NAME], "readwrite");
+      var store = tx.objectStore(OFFLINE_STORE_NAME);
+      store.put({
+        id: mediaId,
+        blob: blob,
+        mime: blob.type || metaObj.mime || "",
+        savedAt: Date.now(),
+        title: metaObj.title || ""
+      });
+      tx.oncomplete = function () {
+        offlineIndexMap[mediaId] = {
+          savedAt: Date.now(),
+          mime: blob.type || metaObj.mime || "",
+          title: metaObj.title || ""
+        };
+        saveOfflineIndex();
+        callback(null);
+      };
+      tx.onerror = function () {
+        callback(tx.error || new Error("Échec sauvegarde."));
+      };
+    } catch (e) {
+      callback(e);
+    }
+  });
+}
+
+function getMediaBlobFromApp(mediaId, callback) {
+  openOfflineDb(function (err, db) {
+    if (err || !db) {
+      callback(err || new Error("Base locale indisponible."), null);
+      return;
+    }
+    try {
+      var tx = db.transaction([OFFLINE_STORE_NAME], "readonly");
+      var store = tx.objectStore(OFFLINE_STORE_NAME);
+      var req = store.get(mediaId);
+      req.onsuccess = function () {
+        var rec = req.result;
+        callback(null, rec && rec.blob ? rec.blob : null);
+      };
+      req.onerror = function () {
+        callback(req.error || new Error("Erreur lecture."), null);
+      };
+    } catch (e) {
+      callback(e, null);
+    }
+  });
+}
+
+function deleteMediaBlobFromApp(mediaId, callback) {
+  openOfflineDb(function (err, db) {
+    if (err || !db) {
+      if (offlineIndexMap[mediaId]) {
+        delete offlineIndexMap[mediaId];
+        saveOfflineIndex();
+      }
+      callback(null);
+      return;
+    }
+    try {
+      var tx = db.transaction([OFFLINE_STORE_NAME], "readwrite");
+      var store = tx.objectStore(OFFLINE_STORE_NAME);
+      store["delete"](mediaId);
+      tx.oncomplete = function () {
+        if (offlineIndexMap[mediaId]) {
+          delete offlineIndexMap[mediaId];
+          saveOfflineIndex();
+        }
+        callback(null);
+      };
+      tx.onerror = function () {
+        callback(tx.error || new Error("Erreur suppression."));
+      };
+    } catch (e) {
+      callback(e);
+    }
+  });
+}
+
+function trackObjectUrl(url) {
+  if (url) activeObjectUrls.push(url);
+  return url;
+}
+
+function revokeTrackedObjectUrls() {
+  for (var i = 0; i < activeObjectUrls.length; i++) {
+    try { URL.revokeObjectURL(activeObjectUrls[i]); } catch (e) {}
+  }
+  activeObjectUrls = [];
+}
+
+function normalizePdfUrl(url) {
+  var clean = String(url || "").trim();
+  var driveMatch = clean.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/);
+  if (driveMatch) {
+    return "https://drive.google.com/uc?export=download&id=" + driveMatch[1];
+  }
+  return clean;
+}
+
+function downloadMediaForOffline(kind, ueKey, idx) {
+  var item = kind === "pdf" ? (CATALOGUE_COURS[ueKey] || [])[idx] : (CATALOGUE_VIDEOS[ueKey] || [])[idx];
+  if (!item || !item.lien || item.lien.trim() === "") {
+    alert("Aucun lien disponible pour ce contenu.");
+    return;
+  }
+  var rawUrl = item.lien.trim();
+  var resolvedUrl = kind === "pdf" ? normalizePdfUrl(rawUrl) : rawUrl;
+  var mediaId = getMediaStorageId(kind, ueKey, idx, rawUrl);
+  var btn = document.getElementById("dl-btn-" + kind + "-" + ueKey + "-" + idx);
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Stockage...';
+  }
+  fetch(encodeURI(resolvedUrl), { credentials: "same-origin" })
+    .then(function (resp) {
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      return resp.blob();
+    })
+    .then(function (blob) {
+      if (!blob || blob.size === 0) throw new Error("Fichier vide");
+      putMediaBlobInApp(mediaId, blob, { title: item.titre, mime: blob.type }, function () {
+        if (kind === "pdf") openCoursUe(ueKey);
+        else openVideosUe(ueKey);
+      });
+    })
+    ["catch"](function () {
+      alert("Téléchargement vers l'application impossible.");
+      if (kind === "pdf") openCoursUe(ueKey);
+      else openVideosUe(ueKey);
+    });
+}
+
+function removeOfflineMedia(kind, ueKey, idx) {
+  var item = kind === "pdf" ? (CATALOGUE_COURS[ueKey] || [])[idx] : (CATALOGUE_VIDEOS[ueKey] || [])[idx];
+  var rawUrl = item && item.lien ? item.lien.trim() : "";
+  var mediaId = getMediaStorageId(kind, ueKey, idx, rawUrl);
+  deleteMediaBlobFromApp(mediaId, function () {
+    if (kind === "pdf") openCoursUe(ueKey);
+    else openVideosUe(ueKey);
+  });
+}
+
+loadOfflineIndex();
+
+function openCoursUe(ueKey) {
+  var meta = UE_META.find(function (u) { return u.key === ueKey; }) || UE_META[0];
+  var lessons = CATALOGUE_COURS[ueKey] || [];
+  document.getElementById("cours-panel-title").innerText = "Cours " + meta.label + " (" + lessons.length + ")";
+  var listEl = document.getElementById("cours-lessons-list");
+  var html = "";
+  for (var i = 0; i < lessons.length; i++) {
+    var l = lessons[i];
+    var hasLink = l.lien && l.lien.trim() !== "";
+    var isPdf = hasLink && isPdfFile(l.lien);
+    var mediaId = getMediaStorageId("pdf", ueKey, i, l.lien);
+    var isOffline = hasLink && isMediaStoredLocally(mediaId);
+    var iconClass = isPdf ? "fa-file-pdf" : "fa-file-powerpoint";
+    var iconColor = hasLink ? (isPdf ? "#f87171" : "#fb923c") : "#64748b";
+    var subText = hasLink
+      ? (isOffline ? "Stocké dans l'application (hors ligne)" : "Prêt")
+      : ("Emplacement " + (i + 1) + "/" + lessons.length + " (lien à coller)");
+    html += '<div class="item-card">' +
+      '<div class="item-main" onclick="openPdfLesson(\'' + ueKey + '\', ' + i + ')">' +
+      '<i class="fa-solid ' + iconClass + '" style="color:' + iconColor + '; font-size:1.2rem;"></i>' +
+      '<div><div class="item-title">' + escapeHtml(l.titre) + ' ' + (isOffline ? '<span class="offline-badge"><i class="fa-solid fa-check"></i> Hors ligne</span>' : '') + '</div>' +
+      '<div class="item-sub">' + subText + '</div></div>' +
+      '</div>' +
+      (hasLink ? (
+        '<div class="item-actions">' +
+        '<button class="action-btn" onclick="openPdfLesson(\'' + ueKey + '\', ' + i + ')">Lire</button>' +
+        (isOffline
+          ? '<button class="dl-btn saved" id="dl-btn-pdf-' + ueKey + '-' + i + '" onclick="removeOfflineMedia(\'pdf\', \'' + ueKey + '\', ' + i + ')"><i class="fa-solid fa-trash"></i> Retirer</button>'
+          : '<button class="dl-btn" id="dl-btn-pdf-' + ueKey + '-' + i + '" onclick="downloadMediaForOffline(\'pdf\', \'' + ueKey + '\', ' + i + ')"><i class="fa-solid fa-download"></i> Hors ligne</button>') +
+        '</div>'
+      ) : '') +
+      '</div>';
+  }
+  listEl.innerHTML = html;
+  var panel = document.getElementById("cours-ue-panel");
+  panel.classList.add("active");
+}
+
+function openVideosUe(ueKey) {
+  var meta = UE_META.find(function (u) { return u.key === ueKey; }) || UE_META[0];
+  var vids = CATALOGUE_VIDEOS[ueKey] || [];
+  document.getElementById("videos-panel-title").innerText = "Vidéos " + meta.label + " (" + vids.length + ")";
+  var listEl = document.getElementById("videos-lessons-list");
+  var html = "";
+  for (var i = 0; i < vids.length; i++) {
+    var v = vids[i];
+    var hasLink = v.lien && v.lien.trim() !== "";
+    var mediaId = getMediaStorageId("video", ueKey, i, v.lien);
+    var isOffline = hasLink && isMediaStoredLocally(mediaId);
+    html += '<div class="item-card">' +
+      '<div class="item-main" onclick="openVideoLesson(\'' + ueKey + '\', ' + i + ')">' +
+      '<i class="fa-solid fa-circle-play" style="color:' + (hasLink ? '#38bdf8' : '#64748b') + '; font-size:1.2rem;"></i>' +
+      '<div><div class="item-title">' + escapeHtml(v.titre) + ' ' + (isOffline ? '<span class="offline-badge"><i class="fa-solid fa-check"></i> Hors ligne</span>' : '') + '</div>' +
+      '<div class="item-sub">' + (hasLink ? (isOffline ? 'Stockée hors ligne' : 'Vidéo prête') : ('Emplacement ' + (i + 1) + '/' + vids.length)) + '</div></div>' +
+      '</div>' +
+      (hasLink ? (
+        '<div class="item-actions">' +
+        '<button class="action-btn" onclick="openVideoLesson(\'' + ueKey + '\', ' + i + ')">Lire</button>' +
+        (isOffline
+          ? '<button class="dl-btn saved" id="dl-btn-video-' + ueKey + '-' + i + '" onclick="removeOfflineMedia(\'video\', \'' + ueKey + '\', ' + i + ')"><i class="fa-solid fa-trash"></i> Retirer</button>'
+          : '<button class="dl-btn" id="dl-btn-video-' + ueKey + '-' + i + '" onclick="downloadMediaForOffline(\'video\', \'' + ueKey + '\', ' + i + ')"><i class="fa-solid fa-download"></i> Hors ligne</button>') +
+        '</div>'
+      ) : '') +
+      '</div>';
+  }
+  listEl.innerHTML = html;
+  var panel = document.getElementById("videos-ue-panel");
+  panel.classList.add("active");
+}
+
+var currentQcmKey = "anatomie";
+var qcmCorrectCount = 0;
+
+function openQcmUe(ueKey) {
+  currentQcmKey = ueKey;
+  var meta = UE_META.find(function (u) { return u.key === ueKey; }) || UE_META[0];
+  document.getElementById("qcm-panel-title").innerText = "QCM " + meta.label;
+  resetCurrentQcm();
+  document.getElementById("qcm-ue-panel").classList.add("active");
+}
+
+function resetCurrentQcm() {
+  var questions = QCM_PAR_UE[currentQcmKey] || [];
+  qcmCorrectCount = 0;
+  document.getElementById("qcm-score-display").innerText = "Score: 0/" + questions.length;
+  var listEl = document.getElementById("qcm-questions-list");
+  var html = "";
+  for (var qIdx = 0; qIdx < questions.length; qIdx++) {
+    var q = questions[qIdx];
+    var optsHtml = "";
+    for (var oIdx = 0; oIdx < q.options.length; oIdx++) {
+      optsHtml += '<button class="qcm-opt-btn" id="q-' + qIdx + '-o-' + oIdx + '" onclick="checkQcmAnswer(' + qIdx + ', ' + oIdx + ')">' +
+        String.fromCharCode(65 + oIdx) + ". " + escapeHtml(q.options[oIdx]) + '</button>';
+    }
+    html += '<div class="qcm-card"><div class="qcm-question">' + escapeHtml(q.question) + '</div>' +
+      '<div class="qcm-options">' + optsHtml + '</div>' +
+      '<div class="qcm-explanation" id="q-exp-' + qIdx + '">' + escapeHtml(q.explanation) + '</div></div>';
+  }
+  listEl.innerHTML = html;
+}
+
+function checkQcmAnswer(qIdx, chosenIdx) {
+  var questions = QCM_PAR_UE[currentQcmKey] || [];
+  var q = questions[qIdx];
+  if (!q) return;
+  for (var i = 0; i < q.options.length; i++) {
+    var btn = document.getElementById("q-" + qIdx + "-o-" + i);
+    if (!btn || btn.disabled) return;
+    btn.disabled = true;
+  }
+  var chosenBtn = document.getElementById("q-" + qIdx + "-o-" + chosenIdx);
+  var rightBtn = document.getElementById("q-" + qIdx + "-o-" + q.correctIndex);
+  if (chosenIdx === q.correctIndex) {
+    qcmCorrectCount++;
+    if (chosenBtn) chosenBtn.classList.add("correct");
+  } else {
+    if (chosenBtn) chosenBtn.classList.add("wrong");
+    if (rightBtn) rightBtn.classList.add("correct");
+  }
+  var exp = document.getElementById("q-exp-" + qIdx);
+  if (exp) exp.style.display = "block";
+  document.getElementById("qcm-score-display").innerText = "Score: " + qcmCorrectCount + "/" + questions.length;
+}
+
+function closePanel(panelId) {
+  var panel = document.getElementById(panelId);
+  if (panel) panel.classList.remove("active");
+}
+
+function computeAverage(notes) {
+  var total = 0;
+  var count = 0;
+  for (var i = 0; i < UE_META.length; i++) {
+    var v = notes[UE_META[i].key];
+    if (typeof v === "number") {
+      total += v;
+      count++;
+    }
+  }
+  return count > 0 ? Number((total / count).toFixed(2)) : 0;
+}
+
+function renderLeaderboard() {
+  var container = document.getElementById("leaderboard-container");
+  if (!container) return;
+  var ranked = ETUDIANTS_NOTES.map(function (st) {
+    return { name: st.name, notes: st.notes, moyenne: computeAverage(st.notes) };
+  }).sort(function (a, b) { return b.moyenne - a.moyenne; });
+  var html = "";
+  for (var i = 0; i < ranked.length; i++) {
+    var st = ranked[i];
+    var posClass = i === 0 ? " top1" : (i === 1 ? " top2" : (i === 2 ? " top3" : ""));
+    var ueBoxes = "";
+    for (var j = 0; j < UE_META.length; j++) {
+      var ue = UE_META[j];
+      var noteVal = typeof st.notes[ue.key] === "number" ? (st.notes[ue.key] + "/20") : "-";
+      ueBoxes += '<div class="ue-note-box"><span>' + escapeHtml(ue.label) + '</span><strong>' + escapeHtml(noteVal) + '</strong></div>';
+    }
+    html += '<div class="rank-student-card"><div class="rank-student-header">' +
+      '<div class="rank-student-left"><div class="lb-pos' + posClass + '">' + (i + 1) + '</div>' +
+      '<div style="font-weight:700; font-size:0.88rem; color:#f8fafc;">' + escapeHtml(st.name) + '</div></div>' +
+      '<div class="moyenne-pill">Moy: ' + st.moyenne.toFixed(2) + '/20</div></div>' +
+      '<div class="ue-notes-grid">' + ueBoxes + '</div></div>';
+  }
+  container.innerHTML = html;
+}
+
+function applyWatermarkNodes(containerId, itemClass, count) {
+  var box = document.getElementById(containerId);
+  if (!box) return;
+  var html = "";
+  for (var i = 0; i < count; i++) {
+    html += '<div class="' + itemClass + '">' + escapeHtml(WATERMARK_TEXT) + '</div>';
+  }
+  box.innerHTML = html;
+}
+
+var pdfDoc = null;
+var currentPage = 1;
+var currentScale = 1.0;
+var activeRenderTask = null;
+
+function openPdfLesson(ueKey, idx) {
+  var lesson = (CATALOGUE_COURS[ueKey] || [])[idx];
+  if (!lesson || !lesson.lien || lesson.lien.trim() === "") {
+    alert("Aucun lien PDF configuré.");
+    return;
+  }
+  var rawUrl = lesson.lien.trim();
+  var resolvedUrl = normalizePdfUrl(rawUrl);
+  applyWatermarkNodes("pdf-watermark-layer", "watermark-tag", 14);
+  document.getElementById("viewer-title-text").innerText = lesson.titre;
+  document.getElementById("fallback-external-link").href = encodeURI(rawUrl);
+  document.getElementById("pdf-viewer-modal").classList.add("active");
+  document.getElementById("pdf-loading").style.display = "block";
+  document.getElementById("canvas-wrapper").style.display = "none";
+  document.getElementById("fallback-box").style.display = "none";
+  currentPage = 1;
+  currentScale = 1.0;
+
+  if (!window.pdfjsLib || !window.pdfjsLib.getDocument) {
+    document.getElementById("pdf-loading").style.display = "none";
+    document.getElementById("fallback-box").style.display = "block";
+    return;
+  }
+  if (!window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js";
+  }
+
+  var pdfMediaId = getMediaStorageId("pdf", ueKey, idx, rawUrl);
+  getMediaBlobFromApp(pdfMediaId, function (dbErr, cachedBlob) {
+    var docSource = encodeURI(resolvedUrl);
+    if (!dbErr && cachedBlob) {
+      revokeTrackedObjectUrls();
+      docSource = trackObjectUrl(URL.createObjectURL(cachedBlob));
+    }
+    window.pdfjsLib.getDocument({ url: docSource, withCredentials: false }).promise.then(function (doc) {
+      pdfDoc = doc;
+      document.getElementById("pdf-loading").style.display = "none";
+      document.getElementById("canvas-wrapper").style.display = "block";
+      fitPdfToWidth();
+    })["catch"](function () {
+      document.getElementById("pdf-loading").style.display = "none";
+      document.getElementById("fallback-box").style.display = "block";
+    });
+  });
+}
+
+function fitPdfToWidth() {
+  if (!pdfDoc) return;
+  pdfDoc.getPage(currentPage).then(function (page) {
+    var container = document.getElementById("viewer-container");
+    var availableWidth = Math.max(240, (container ? container.clientWidth : window.innerWidth) - 20);
+    var baseVp = page.getViewport({ scale: 1 });
+    currentScale = Math.max(0.6, Math.min(2.5, availableWidth / baseVp.width));
+    renderPdfPage(currentPage);
+  });
+}
+
+function renderPdfPage(num) {
+  if (!pdfDoc) return;
+  var canvas = document.getElementById("pdf-canvas");
+  if (!canvas || !canvas.getContext) return;
+  var ctx = canvas.getContext("2d", { alpha: false });
+  if (activeRenderTask && activeRenderTask.cancel) {
+    try { activeRenderTask.cancel(); } catch (e) {}
+  }
+  pdfDoc.getPage(num).then(function (page) {
+    var dpr = Math.min(2.25, Math.max(1.25, window.devicePixelRatio || 1));
+    var cssViewport = page.getViewport({ scale: currentScale });
+    var renderViewport = page.getViewport({ scale: currentScale * dpr });
+    canvas.width = Math.floor(renderViewport.width);
+    canvas.height = Math.floor(renderViewport.height);
+    canvas.style.width = Math.floor(cssViewport.width) + "px";
+    canvas.style.height = Math.floor(cssViewport.height) + "px";
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    activeRenderTask = page.render({ canvasContext: ctx, viewport: renderViewport });
+    activeRenderTask.promise.then(function () {
+      activeRenderTask = null;
+      document.getElementById("page-num-display").innerText = num + "/" + pdfDoc.numPages;
+      document.getElementById("zoom-level-display").innerText = Math.round(currentScale * 100) + "%";
+    })["catch"](function () {});
+  });
+}
+
+function changePage(delta) {
+  if (!pdfDoc) return;
+  var next = currentPage + delta;
+  if (next >= 1 && next <= pdfDoc.numPages) {
+    currentPage = next;
+    renderPdfPage(currentPage);
+  }
+}
+
+function adjustZoom(delta) {
+  if (!pdfDoc) return;
+  currentScale = Math.min(3.0, Math.max(0.5, currentScale + delta));
+  renderPdfPage(currentPage);
+}
+
+function closePdfViewer() {
+  if (activeRenderTask && activeRenderTask.cancel) {
+    try { activeRenderTask.cancel(); } catch (e) {}
+  }
+  revokeTrackedObjectUrls();
+  document.getElementById("pdf-viewer-modal").classList.remove("active");
+  pdfDoc = null;
+}
+
+function extractYoutubeId(url) {
+  var m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+  return m ? m[1] : null;
+}
+
+function openVideoLesson(ueKey, idx) {
+  var vid = (CATALOGUE_VIDEOS[ueKey] || [])[idx];
+  if (!vid || !vid.lien || vid.lien.trim() === "") {
+    alert("Aucun lien vidéo configuré.");
+    return;
+  }
+  var rawUrl = vid.lien.trim();
+  var encodedUrl = encodeURI(rawUrl);
+  var vidMediaId = getMediaStorageId("video", ueKey, idx, rawUrl);
+  applyWatermarkNodes("video-watermark-layer", "video-watermark-item", 6);
+  document.getElementById("video-viewer-title").innerText = vid.titre;
+  document.getElementById("video-external-link").href = encodedUrl;
+  var container = document.getElementById("video-player-container");
+  var ytId = extractYoutubeId(rawUrl);
+  getMediaBlobFromApp(vidMediaId, function (dbErr, cachedBlob) {
+    if (!dbErr && cachedBlob) {
+      revokeTrackedObjectUrls();
+      var localUrl = trackObjectUrl(URL.createObjectURL(cachedBlob));
+      container.innerHTML = '<video src="' + escapeHtml(localUrl) + '" controls autoplay playsinline></video>';
+    } else if (ytId) {
+      container.innerHTML = '<iframe src="https://www.youtube.com/embed/' + ytId + '" allowfullscreen></iframe>';
+    } else {
+      container.innerHTML = '<video src="' + escapeHtml(encodedUrl) + '" controls autoplay playsinline></video>';
+    }
+    document.getElementById("video-viewer-modal").classList.add("active");
+  });
+}
+
+function closeVideoViewer() {
+  revokeTrackedObjectUrls();
+  document.getElementById("video-viewer-modal").classList.remove("active");
+  var container = document.getElementById("video-player-container");
+  if (container) container.innerHTML = "";
+}
+
+function switchTab(tabId) {
+  var sections = document.querySelectorAll(".view-section");
+  for (var i = 0; i < sections.length; i++) {
+    sections[i].classList.remove("active");
+  }
+  var target = document.getElementById("sec-" + tabId);
+  if (target) target.classList.add("active");
+  else {
+    var homeSec = document.getElementById("sec-home");
+    if (homeSec) homeSec.classList.add("active");
+  }
+  var navItems = document.querySelectorAll(".nav-item");
+  for (var j = 0; j < navItems.length; j++) {
+    var itemTab = navItems[j].getAttribute("data-tab");
+    navItems[j].classList.toggle("active", itemTab === tabId);
+  }
+  try { window.scrollTo(0, 0); } catch (e) {}
+}
+
+var fbInitializedOnce = false;
+function bootMedXFirebase() {
+  if (fbInitializedOnce) return;
+  fbInitializedOnce = true;
+  initFirebaseService();
+}
+
+window.addEventListener("DOMContentLoaded", bootMedXFirebase);
+if (document.readyState === "complete" || document.readyState === "interactive") {
+  bootMedXFirebase();
+}
+</script>
 </body>
 </html>
